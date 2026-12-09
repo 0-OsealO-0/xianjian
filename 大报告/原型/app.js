@@ -246,6 +246,7 @@ function queue(dirId) {
       min: st.min,
       why: st.why,
       how: st.how,
+      req: st.req || [],
       ask: st.ask || null,
       idx: i,
       of: d.steps.length,
@@ -428,6 +429,7 @@ function screenLanding() {
     + "</div>"
     + '<div class="lone-links">'
     + '<a href="plan.html" target="_blank" rel="noopener">完整企划书</a>'
+    + '<a href="library.html">课程资料库</a>'
     + '<a data-act="toAbout">它为什么长这样</a>'
     + (A.repo ? '<a href="' + A.repo + '" target="_blank" rel="noopener">源代码</a>' : "")
     + "</div>"
@@ -529,6 +531,24 @@ function vidResBlock(kw) {
   }).join("") + "</div>";
 }
 
+// 这一步所属课程在「课程资料库」里的对应条目；没有就返回 null
+function libCourseForUnit(unit) {
+  const M = Object.assign({}, window.XJ_LIB_MAP || {}, window.XJ_LIB_MAP_EXTRA || {});
+  if (!unit) return null;
+  const pool = [];
+  if (typeof COURSES !== "undefined") pool.push.apply(pool, COURSES);
+  if (typeof CS_COURSES !== "undefined") pool.push.apply(pool, CS_COURSES);
+  if (typeof LANG_COURSES !== "undefined") {
+    Object.keys(LANG_COURSES).forEach(function (k) { pool.push(LANG_COURSES[k]); });
+  }
+  for (let i = 0; i < pool.length; i++) {
+    const c = pool[i];
+    if (!c || !c.units || !c.units.some(function (u) { return u.id === unit; })) continue;
+    if (M[c.id] && M[c.id].length) return { course: c.id, name: c.name, refs: M[c.id] };
+  }
+  return null;
+}
+
 function resBlock(t) {
   const r = resFor(t);
   const link = (href, label) => '<a class="reslink" href="' + href + '" target="_blank" rel="noopener">' + label + ' ↗</a>';
@@ -549,7 +569,16 @@ function resBlock(t) {
   const listHtml = curated
     ? '<p class="small muted" style="margin:0 0 4px">直接看这些</p><ul class="reflist">' + curated + "</ul>"
     : '<p class="small muted" style="margin:0 0 4px">这一步没有指定书目——它是动手任务，资源就是你要用的工具。关键词：<b>' + r.kw + "</b></p>";
-  return '<div class="card"><p class="muted small">这一步的资源和讲解</p>' + listHtml
+  const lib = libCourseForUnit(t.unit || (t.req && t.req[0]));
+  const libHtml = lib
+    ? '<p class="small" style="margin:10px 0 0">资料库里这门课的历年题与讲义：'
+      + lib.refs.map(function (x) {
+          return '<a class="reslink" href="library.html?course=' + encodeURIComponent(x.id)
+            + '" target="_blank" rel="noopener">' + x.name + ' ↗</a>';
+        }).join("　")
+      + '</p>'
+    : "";
+  return '<div class="card"><p class="muted small">这一步的资源和讲解</p>' + listHtml + libHtml
     + '<details class="fold2"' + (curated ? "" : " open") + '><summary>想自己再搜几门 / 按关键词搜</summary>'
     + '<div class="resrow"><span class="rk">看视频</span>'
     + link(r.bili, "B 站搜「" + r.kw + "」（按播放量排）")

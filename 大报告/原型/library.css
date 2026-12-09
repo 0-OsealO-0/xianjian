@@ -1,0 +1,398 @@
+/* 课程资料库 · 独立页样式
+   复用 styles.css 的纸色、按钮与字体；这里只写资料库自己的排版。 */
+
+.lb-head {
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, #fbf8f1 0%, #f7f4ee 100%);
+}
+
+.lb-head-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 24px 20px;
+}
+
+.lb-back {
+  display: inline-block;
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  margin-bottom: 14px;
+}
+.lb-back:hover { color: var(--ink); }
+
+.lb-head-row {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.lb-title {
+  font-family: var(--serif);
+  font-size: 34px;
+  line-height: 1.2;
+  letter-spacing: .05em;
+  margin: 0;
+}
+
+.lb-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-main { padding-bottom: 40px; }
+
+.lb-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ── 说明卡 ── */
+.lb-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  flex-wrap: wrap;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin: 22px 0 12px;
+  box-shadow: var(--shadow);
+}
+
+.lb-note-main { flex: 1 1 420px; min-width: 0; }
+.lb-note p { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--ink2); }
+.lb-note p + p { margin-top: 6px; }
+.lb-note b { color: var(--ink); }
+.lb-note .lb-warn { color: var(--amber); }
+
+.lb-note-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.lb-note-actions .btn { display: inline-block; text-decoration: none; font-size: 13px; padding: 7px 13px; }
+
+/* ── 筛选条 ── */
+.lb-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(247, 244, 238, .94);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
+.lb-bar-inner { max-width: 1120px; margin: 0 auto; padding: 12px 24px 10px; }
+
+.lb-search input {
+  width: 100%;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.lb-search input::placeholder { color: #9d968b; }
+.lb-search input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(31, 79, 216, .1);
+}
+
+.lb-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.lb-chips + .lb-chips { margin-top: 6px; }
+
+.lb-chip {
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink2);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+.lb-chip:hover { border-color: #c9c2b4; }
+.lb-chip.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.lb-chip .n { opacity: .55; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.lb-chip.on .n { opacity: .7; }
+
+.lb-switches {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.lb-switches label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.lb-switches input { accent-color: var(--ink); }
+
+/* ── 结果计数 ── */
+.lb-count {
+  margin: 14px 0 10px;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.lb-count b { color: var(--ink); font-weight: 600; }
+.lb-count .lb-reset {
+  margin-left: 10px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── 课程列表 ── */
+.lb-course {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 0 0 9px;
+  overflow: hidden;
+  scroll-margin-top: 190px;
+  transition: box-shadow .15s ease, border-color .15s ease;
+}
+.lb-course[open] {
+  box-shadow: var(--shadow);
+  border-color: #d8d1c2;
+}
+.lb-course.lb-flash { animation: lbFlash 1.6s ease; }
+@keyframes lbFlash {
+  0%, 100% { background: var(--card); }
+  15% { background: #fdf3d8; }
+}
+
+.lb-course > summary {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  padding-right: 34px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.lb-course > summary::-webkit-details-marker { display: none; }
+.lb-course > summary:hover { background: #f5f0e4; }
+.lb-course[open] > summary { border-bottom: 1px dashed var(--line); }
+
+.lb-course > summary::after {
+  content: "＋";
+  position: absolute;
+  right: 14px;
+  top: 11px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+}
+.lb-course[open] > summary::after { content: "－"; }
+
+.c-name {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: var(--ink);
+}
+
+.c-cat { font-size: 12px; color: var(--muted); }
+
+.c-xj,
+.c-ai {
+  font-size: 10.5px;
+  line-height: 1.6;
+  padding: 0 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.c-xj { color: var(--accent); border: 1px solid rgba(31, 79, 216, .35); }
+.c-src { font-size: 11.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; margin-left: 2px; }
+.c-ai { color: #14735a; border: 1px solid rgba(20, 115, 90, .35); }
+
+.c-meta {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ── 文件行 ── */
+.lb-files {
+  list-style: none;
+  margin: 0;
+  padding: 4px 16px 12px;
+  background: #fdfaf3;
+}
+
+.f {
+  display: grid;
+  grid-template-columns: 112px 48px minmax(0, 1fr) 104px;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #f0ebe0;
+}
+.f:last-child { border-bottom: 0; }
+
+.f-badges { display: flex; gap: 4px; flex-wrap: wrap; }
+
+.b {
+  display: inline-block;
+  font-size: 10.5px;
+  line-height: 1.65;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  color: var(--bc, #77716a);
+  white-space: nowrap;
+  letter-spacing: .02em;
+}
+.b[data-t="试卷"] { --bc: #1b1c1f; }
+.b[data-t="答案"] { --bc: #14735a; }
+.b[data-t="课件"] { --bc: #1f4fd8; }
+.b[data-t="笔记"] { --bc: #b4530a; }
+.b[data-t="作业"] { --bc: #6b3fa0; }
+.b[data-t="代码"] { --bc: #0f6f6f; }
+.b[data-t="教材"] { --bc: #b03a2e; }
+.b[data-t="扫描"] { --bc: #8a6a4a; }
+.b[data-t="文档"] { --bc: #6b6b6b; }
+.b[data-t="资料"] { --bc: #6b6b6b; }
+.b[data-t="文本"] { --bc: #6b6b6b; }
+
+.f-year {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.f-name {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink);
+  text-decoration: none;
+  word-break: break-all;
+  border-bottom: 1px solid transparent;
+  justify-self: start;
+}
+.f-name:hover { border-bottom-color: var(--ink); }
+
+.f-actions {
+  display: flex;
+  gap: 9px;
+  justify-content: flex-end;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.f-actions a { text-decoration: none; }
+.f-actions .dl { color: var(--accent); }
+.f-actions .dl:hover { text-decoration: underline; text-underline-offset: 2px; }
+.f-actions .gh { color: var(--muted); }
+.f-actions .gh:hover { color: var(--ink); }
+
+.lb-empty {
+  padding: 48px 0 60px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ── 页脚 ── */
+.lb-foot {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 22px 24px 64px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.9;
+  border-top: 1px solid var(--line);
+}
+.lb-foot a { color: var(--muted); }
+.lb-foot a:hover { color: var(--ink); }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── 窄屏 ── */
+@media (max-width: 760px) {
+  .lb-head-inner { padding: 18px 16px 14px; }
+  .lb-title { font-size: 26px; }
+  .lb-inner { padding: 0 16px; }
+  .lb-bar-inner { padding: 10px 16px 8px; }
+  .lb-note { padding: 14px 16px; gap: 12px; }
+  .lb-note-actions .btn { flex: 1 1 auto; text-align: center; }
+
+  .lb-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .lb-chips::-webkit-scrollbar { display: none; }
+
+  .lb-course > summary { padding: 11px 13px; gap: 6px 8px; }
+  .c-meta { margin-left: 0; flex-basis: 100%; }
+
+  .f {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 8px 0;
+  }
+  .f-name { flex: 1 1 100%; order: 3; font-size: 12px; }
+  .f-badges { order: 1; }
+  .f-year { order: 1; }
+  .f-actions { order: 2; margin-left: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-course, .lb-chip, .lb-search input { transition: none; }
+  .lb-course.lb-flash { animation: none; }
+}
+
+@media print {
+  .lb-bar, .lb-note-actions, .f-actions { display: none; }
+  .lb-course { break-inside: avoid; }
+}

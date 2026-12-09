@@ -31,3 +31,7 @@ Thumbs.db
 
 # Cloudflare 凭据（本机）
 大报告/服务/workers/cf.local.json
+
+# 资料库构建缓存（blobless 克隆，重跑会重建）
+大报告/工具/.cache/*
+!大报告/工具/.cache/.gitkeep
