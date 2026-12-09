@@ -298,6 +298,71 @@ b { font-weight: 600; }
 .how { margin: 6px 0 0; padding-left: 20px; }
 .how li { margin-bottom: 7px; font-size: 14.5px; color: var(--ink2); }
 
+/* 小步骤 / 验收 / 回看 / 检测 */
+.substeps, .accept, .jumps, .answers { list-style: none; margin: 10px 0 0; padding: 0; }
+.substeps li { margin-bottom: 6px; }
+.sub, .acc {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink2);
+  cursor: pointer;
+}
+.sub:hover, .acc:hover { border-color: #d9d2c2; }
+.sub i, .acc i {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: 5px;
+  border: 1.5px solid #cfc7b5;
+  display: block;
+}
+.sub.on i, .acc.on i { background: var(--green); border-color: var(--green); }
+.sub.on i:after, .acc.on i:after { content: "✓"; color: #fff; font-size: 11px; display: grid; place-items: center; line-height: 14px; }
+.sub.on span, .acc.on span { color: var(--ink); }
+.stepcount { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.gatehint { margin: 8px 0 0; font-size: 12.5px; color: #9a6b1f; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.jumps li { border-bottom: 1px dashed #efe9dc; }
+.jumps li:last-child { border-bottom: 0; }
+.jump {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 2px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+}
+.jump i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #cfc7b5; flex: 0 0 auto; }
+.jump.ok { color: var(--ink2); }
+.jump.ok i { background: var(--green); border-color: var(--green); }
+.jump.cur { color: var(--ink); font-weight: 600; }
+.jump.cur i { border-color: var(--accent); background: var(--accent); }
+.jump .jt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jump .jtag { font-size: 11.5px; color: var(--muted); flex: 0 0 auto; }
+.kv { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed #efe9dc; font-size: 13.5px; }
+.kv b { font-weight: 600; }
+.answers li { display: flex; gap: 8px; align-items: baseline; padding: 5px 0; font-size: 12.5px; color: var(--ink2); border-top: 1px dashed #efe9dc; }
+.lv { flex: 0 0 auto; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: #f3efe4; color: var(--muted); }
+.lv.good { background: #e8f3ea; color: #2e6b3f; }
+.lv.mid { background: #fbf1de; color: #8a5a12; }
+.lv.low { background: #f7e3e0; color: #9a3d33; }
+
 /* ── 反馈 ── */
 .fb {
   border-radius: 14px;
@@ -843,7 +908,7 @@ details.fold2[open] > summary::before { content: "▾ "; }
 .wrap.narrow > .matrix .mcards { max-width: 100%; }
 
 /* 任务页右上角的「调整」：平时收起，点开才露出设置入口 */
-.tasktools { display: flex; justify-content: flex-end; margin: -10px 0 2px; position: relative; z-index: 40; }
+.tasktools { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: -10px 0 2px; position: relative; z-index: 40; }
 .adjust { position: relative; }
 .adjust > summary {
   list-style: none;

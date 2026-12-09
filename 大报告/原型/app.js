@@ -23,6 +23,10 @@ const DEFAULT = {
   answers: [],
   achieved: [],
   evidence: {},
+  sub: {},
+  acc: {},
+  pass: {},
+  review: null,
   mine: [],
   vidRes: null,
   idea: "",
@@ -280,6 +284,71 @@ function completeTask(t) {
   save();
 }
 
+/* ───────── 小步骤 · 验收 · 回看 ───────── */
+
+const short = (s, n) => (s.length > n ? s.slice(0, n) + "…" : s);
+
+function subState(t) {
+  const arr = (S.sub && S.sub[t.key]) || [];
+  return t.how.map((_, i) => !!arr[i]);
+}
+function accList(t) {
+  const u = UNITS[t.unit] || {};
+  const out = t.k === "learn"
+    ? [
+        "我能用一句话说清「" + (u.name || t.t) + "」解决什么问题",
+        "我能举一个它被用到的场合，或者一道最简单的题",
+        "合上资料，我还能把这三点复述一遍",
+      ]
+    : [
+        "这一步的产物我已经有了（图 / 文件 / 笔记 / 截图）",
+        "不看步骤说明，我也能说出为什么要做这一步",
+        "它和这一条路最后的结果怎么接上，我能讲清楚",
+      ];
+  return out;
+}
+function accState(t) {
+  const arr = (S.acc && S.acc[t.key]) || [];
+  return accList(t).map((_, i) => !!arr[i]);
+}
+function gateOf(t) {
+  const sub = subState(t);
+  const acc = accState(t);
+  const ns = sub.filter(Boolean).length;
+  const na = acc.filter(Boolean).length;
+  return { sub: sub, acc: acc, ns: ns, na: na, n: sub.length, m: acc.length, ok: ns === sub.length && na === acc.length };
+}
+function toggleAt(map, key, i, N) {
+  S[map] = S[map] || {};
+  const arr = (S[map][key] || []).slice(0, N);
+  while (arr.length < N) arr.push(false);
+  arr[i] = !arr[i];
+  S[map][key] = arr;
+  save();
+}
+function taskByKey(key) {
+  return listedTasks().filter((t) => t.key === key)[0] || null;
+}
+function prevDoneKey(key) {
+  const items = listedTasks();
+  for (let i = items.length - 1; i >= 0; i--) {
+    if (items[i].key !== key && S.done.indexOf(items[i].key) >= 0) return items[i].key;
+  }
+  return null;
+}
+function dayKey(ts) {
+  const d = new Date(ts);
+  return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+}
+/* 最近 7 天里有几天真的动过手（完成 / 留痕 / 答题都算） */
+function activeDays() {
+  const set = {};
+  (S.achieved || []).forEach((a) => { if (a.when) set[dayKey(a.when)] = 1; });
+  Object.keys(S.evidence || {}).forEach((k) => { const e = S.evidence[k]; if (e && e.at) set[dayKey(e.at)] = 1; });
+  (S.answers || []).forEach((a) => { if (a.at) set[dayKey(a.at)] = 1; });
+  return Object.keys(set).length;
+}
+
 /* ───────── 渲染外壳 ───────── */
 
 let vtBusy = false;
@@ -355,14 +424,21 @@ function syncRail() {
     : focus ? 3
     : ["hello", "intro", "map"].indexOf(S.screen) >= 0 ? 1
     : S.screen === "know" ? 2 : 3;
-  /* 行动模式只留第 3 步：设置阶段的两张卡不挡路 */
-  const shown = focus ? [items[2]] : items;
-  const head = focus ? '<li class="focusmark"><span>行动中</span></li>' : "";
-  rail.querySelector(".steps").innerHTML = head + shown.map((it) => {
-    return '<li><button class="' + (it.n === activeN ? "on" : "") + '" data-act="nav" data-n="' + it.n + '">'
-      + '<span class="num">' + it.n + '</span><span class="label">' + it.t + '</span>'
-      + '<span class="mshort">' + it.ms + '</span></button></li>';
-  }).join("");
+  /* 行动模式只留「手头这一件事」，不带序号；进度页也按行动模式显示 */
+  const acting = focus || ((S.screen === "progress" || S.screen === "review") && !!S.dir);
+  let stepsHtml;
+  if (acting) {
+    stepsHtml = '<li><button class="on acting" data-act="nav" data-n="3">'
+      + '<span class="label">手头的一件事</span><span class="mshort">'
+      + (p ? p.done + "/" + p.all + " 件" : "这一件") + "</span></button></li>";
+  } else {
+    stepsHtml = items.map((it) => {
+      return '<li><button class="' + (it.n === activeN ? "on" : "") + '" data-act="nav" data-n="' + it.n + '">'
+        + '<span class="num">' + it.n + '</span><span class="label">' + it.t + '</span>'
+        + '<span class="mshort">' + it.ms + '</span></button></li>';
+    }).join("");
+  }
+  rail.querySelector(".steps").innerHTML = stepsHtml;
 }
 
 function render() {
@@ -376,6 +452,7 @@ function render() {
     case "matrix": return screenMatrix();
     case "goal": return screenGoal();
     case "task": return screenTask();
+    case "review": return screenReview();
     case "check": return screenCheck();
     case "feedback": return screenFeedback();
     case "finished": return screenFinished();
@@ -871,6 +948,10 @@ function screenTask() {
   if (!t) { S.screen = "finished"; return screenFinished(); }
   const p = progressOf();
   const n = p.done + 1;
+  const g = gateOf(t);
+  const per = Math.max(5, Math.round((t.min || 40) / Math.max(1, t.how.length) / 5) * 5);
+  const prev = prevDoneKey(t.key);
+  const lack = (g.n - g.ns) + (g.m - g.na);
   return '<div class="wrap narrow">'
     + '<div class="tasktools"><details class="adjust"><summary>调整</summary>'
     + '<div class="adjustbody">'
@@ -881,16 +962,28 @@ function screenTask() {
     + '<button class="btn tiny" data-act="toHello">改专业 / 时长</button>'
     + '<button class="btn tiny" data-act="toProgress">存档与记录</button>'
     + '<button class="btn tiny" data-act="newSave">新建存档</button>'
-    + '</div></div></details></div>'
+    + '</div></div></details>'
+    + (prev ? '<button class="btn tiny ghost" data-act="openTask" data-key="' + prev + '">← 回看上一件</button>' : "")
+    + '</div>'
     + '<div class="taskhead"><span class="kicker">第 ' + n + " 件 · 共 " + p.all + " 件</span>"
     + '<div class="dots">' + p.q.map((x, i) =>
       '<i class="' + (S.done.indexOf(x.key) >= 0 ? "on" : i === p.done ? "cur" : "") + '"></i>').join("") + "</div></div>"
     + '<h1>' + t.t + "</h1>"
     + '<p class="lede">' + t.why + "</p>"
     + '<div class="card">'
-    + '<p class="muted small">怎么做' + (t.k === "learn" ? "（大概 " + t.min + " 分钟）" : "") + "</p>"
-    + '<ol class="how">' + t.how.map((h) => "<li>" + h + "</li>").join("") + "</ol>"
+    + '<p class="muted small">拆成 ' + t.how.length + " 小步，每步约 " + per + " 分钟；做完一步勾一步。</p>"
+    + '<ul class="substeps">' + t.how.map((h, i) =>
+      '<li><button class="sub' + (g.sub[i] ? " on" : "") + '" data-act="sub" data-i="' + i + '" aria-pressed="' + g.sub[i] + '">'
+      + '<i></i><span>' + h + "</span></button></li>").join("") + "</ul>"
+    + '<p class="stepcount">已勾 ' + g.ns + " / " + g.n + " 步</p>"
     + (t.from ? '<p class="small muted">来自：' + t.from + "</p>" : "")
+    + '</div>'
+    + '<div class="card soft">'
+    + '<p class="muted small">这一步的验收标准</p>'
+    + '<ul class="accept">' + accList(t).map((a, i) =>
+      '<li><button class="acc' + (g.acc[i] ? " on" : "") + '" data-act="acc" data-i="' + i + '" aria-pressed="' + g.acc[i] + '">'
+      + '<i></i><span>' + a + "</span></button></li>").join("") + "</ul>"
+    + '<p class="stepcount">过关 ' + g.na + " / " + g.m + " 条 · 勾满才算做完</p>"
     + '</div>'
     + resBlock(t)
     + ((t.k === "do" || t.k === "learn")
@@ -899,12 +992,49 @@ function screenTask() {
         + '<textarea id="ev" class="ta" placeholder="例如：误码率在 SNR=8dB 时约 1e-2，和书上那张图对得上">'
         + ((S.evidence && S.evidence[t.key]) ? S.evidence[t.key].text : "") + '</textarea></div>'
       : "")
-    + '<div class="foot"><button class="btn primary" data-act="did">我做完了</button>'
+    + '<div class="foot"><button class="btn primary" data-act="did"' + (g.ok ? "" : " disabled") + ">我做完了</button>"
     + '<button class="btn" data-act="stuck">我卡住了</button></div>'
+    + (g.ok ? "" : '<p class="gatehint">还差 ' + lack + " 个勾。没做完也可以说「我卡住了」，先跳过这件。</p>")
     + (S.stuck ? '<div class="card soft"><p class="small"><b>卡住很正常。</b>你可以先把这一步的最小版本做出来——'
       + '哪怕只画出两个点、只看见一次闪烁，也算数。实在做不动，就跳过它，我在后面会知道。</p>'
       + '<div class="foot"><button class="btn" data-act="skip">先跳过这件</button></div></div>' : "")
     + '</div>';
+}
+
+/* 回看一件做过的（副页，不算正式进度） */
+function screenReview() {
+  const t = S.review ? taskByKey(S.review) : null;
+  if (!t) { S.screen = "progress"; return screenProgress(); }
+  const done = S.done.indexOf(t.key) >= 0;
+  const g = gateOf(t);
+  const pass = (S.pass || {})[t.key];
+  const subs = (S.sub && S.sub[t.key]) || [];
+  const anc = (S.answers || []).filter((a) => t.ask && a.q === t.ask.q).slice(-1)[0];
+  const ev = (S.evidence || {})[t.key];
+  return '<div class="wrap narrow">'
+    + pageBack("回到我的进度", "toProgress")
+    + '<p class="kicker">回看 · ' + (done ? "已完成" : "未完成") + (pass && pass.at ? " · " + new Date(pass.at).toLocaleDateString("zh-CN") : "") + "</p>"
+    + '<h1>' + t.t + "</h1>"
+    + '<p class="lede">' + t.why + "</p>"
+    + '<div class="card"><p class="muted small">当时的 ' + t.how.length + " 小步</p>"
+    + '<ul class="how">' + t.how.map((h, i) =>
+      "<li>" + (subs[i] ? "✓ " : "○ ") + h + "</li>").join("") + "</ul></div>"
+    + '<div class="card soft"><p class="muted small">验收</p>'
+    + '<ul class="how">' + accList(t).map((a, i) =>
+      "<li>" + (g.acc[i] ? "✓ " : "○ ") + a + "</li>").join("") + "</ul></div>"
+    + (t.ask
+      ? '<div class="card"><p class="muted small">自测：' + t.ask.q + "</p>"
+        + (anc
+          ? '<p class="small">你的回答：' + esc(anc.a || "（空）") + "</p>"
+            + '<p class="small muted">判定：' + (anc.level === "good" ? "接住了" : anc.level === "mid" ? "碰到边了" : "没对上") + "</p>"
+          : '<p class="small muted">当时没答这道题。</p>')
+        + "</div>"
+      : "")
+    + (ev ? '<div class="card soft"><p class="muted small">留痕</p><p class="small">' + esc(ev.text) + "</p></div>" : "")
+    + '<div class="foot">'
+    + '<button class="btn primary" data-act="toTask">回到手头这一件</button>'
+    + (done ? '<button class="btn" data-act="uncomplete" data-key="' + t.key + '">标记未完成，重做这件</button>' : "")
+    + '</div></div>';
 }
 
 /* ───────── 6. 被追问 ───────── */
@@ -949,7 +1079,9 @@ function screenFeedback() {
     + '<p class="kicker">你刚刚拿到了</p>'
     + '<p class="achname">' + (t.k === "learn" ? (UNITS[t.unit] || {}).name : t.t) + "</p>"
     + '<div class="bar"><i style="width:' + Math.round((p.done / p.all) * 100) + '%"></i></div>'
-    + '<p class="small muted">第 ' + p.done + " / " + p.all + " 件完成</p>"
+    + '<p class="small muted">第 ' + p.done + " / " + p.all + " 件完成"
+    + (S.pass && S.pass[t.key] ? " · 验收通过" + (S.pass[t.key].level && S.pass[t.key].level !== "通过" ? "（自测：" + (S.pass[t.key].level === "good" ? "接住了" : S.pass[t.key].level === "mid" ? "碰到边了" : "没对上") + "）" : "") : "")
+    + "</p>"
     + "</div>"
     + (next
       ? '<div class="card"><p class="muted small">下一件</p><p class="ftitle">' + next.t + "</p>"
@@ -1049,8 +1181,15 @@ function screenProgress() {
     + '<h1>' + (d ? d.name : "还没选方向") + "</h1>"
     + (d ? '<div class="card"><div class="goalrow"><span class="muted">已完成</span><b>' + p.done + " / " + p.all + "</b></div>"
       + '<div class="bar"><i style="width:' + Math.round((p.done / p.all) * 100) + '%"></i></div>'
-      + '<ul class="done">' + items.map((t) => '<li class="' + (S.done.indexOf(t.key) >= 0 ? "ok" : "") + '">'
-        + t.t + "</li>").join("") + "</ul></div>" : "")
+      + '<p class="small muted">点任意一件可以回看它当时的小步、验收和自测；回看页里还能把它标回未完成重做。</p>'
+      + '<ul class="jumps">' + items.map((t) => {
+        const ok = S.done.indexOf(t.key) >= 0;
+        const cur = !ok && currentTask() && currentTask().key === t.key;
+        const pr = (S.pass || {})[t.key];
+        return '<li><button class="jump' + (ok ? " ok" : cur ? " cur" : "") + '" data-act="openTask" data-key="' + t.key + '">'
+          + '<i></i><span class="jt">' + t.t + "</span>"
+          + '<span class="jtag">' + (ok ? (pr && pr.level ? pr.level : "已做完") : cur ? "手头这件" : "没开始") + "</span></button></li>";
+      }).join("") + "</ul></div>" : "")
     + savesBlock()
     + '<div class="card"><p class="muted small">你补上/完成过的</p>'
     + (S.achieved.length
@@ -1079,6 +1218,16 @@ function screenProgress() {
     + '<div class="ksum">' + Object.keys(S.units).filter((u) => S.units[u] === "done").length + " 个知识点标记为学过 · "
     + Object.keys(S.units).filter((u) => S.units[u] === "doing").length + " 个在学"
     + ' <button class="btn small" data-act="toKnow">去改</button></div></div>'
+    + '<div class="card"><p class="muted small">检测与跟踪</p>'
+    + '<div class="kv"><span>通过验收</span><b>' + Object.keys(S.pass || {}).length + " / " + S.done.length + " 件</b></div>"
+    + '<div class="kv"><span>最近 7 天动手</span><b>' + activeDays() + " 天</b></div>"
+    + '<div class="kv"><span>留痕 / 自测</span><b>' + Object.keys(S.evidence || {}).length + " 条 / " + (S.answers || []).length + " 次</b></div>"
+    + ((S.answers || []).length
+      ? '<ul class="answers">' + S.answers.slice(-5).reverse().map((a) =>
+          "<li><span class=\"lv " + (a.level || "mid") + '">' + (a.level === "good" ? "接住" : a.level === "mid" ? "半懂" : "没对") + "</span>"
+          + '<span class="aq">' + esc(short(a.q || "", 30)) + "</span></li>").join("") + "</ul>"
+      : '<p class="small muted">还没做过自测。带追问的那几件，做完会让你用一句话答一下，判过就记在这里。</p>')
+    + "</div>"
     + '<div class="foot">'
     + (d ? '<button class="btn primary" data-act="toTask">回到手头这一件</button>' : "")
     + '<button class="btn" data-act="toMap">换一条路</button>'
@@ -1222,8 +1371,35 @@ document.addEventListener("click", async (ev) => {
       S.knowDone = true; S.screen = "goal"; paint(true); break;
     case "toTask":
       S.screen = "task"; S.stuck = false; paint(true); break;
-    case "did":
+    case "did": {
+      const tt = currentTask();
+      if (tt && !gateOf(tt).ok) { paint(false); break; }
       afterTask(); break;
+    }
+    case "sub": {
+      const tt = currentTask();
+      if (!tt) break;
+      toggleAt("sub", tt.key, +b.dataset.i, tt.how.length);
+      paint(false); break;
+    }
+    case "acc": {
+      const tt = currentTask();
+      if (!tt) break;
+      toggleAt("acc", tt.key, +b.dataset.i, accList(tt).length);
+      paint(false); break;
+    }
+    case "openTask":
+      S.review = b.dataset.key; S.screen = "review"; paint(true); break;
+    case "closeReview":
+      S.review = null; S.screen = "progress"; paint(true); break;
+    case "uncomplete": {
+      const key = b.dataset.key;
+      S.done = S.done.filter((k) => k !== key);
+      S.pass = S.pass || {};
+      delete S.pass[key];
+      if (key.indexOf("learn:") === 0) S.units[key.slice(6)] = "doing";
+      S.review = null; S.screen = "task"; save(); paint(true); break;
+    }
     case "findVid": {
       const kw = b.dataset.kw || "";
       S.vidRes = { kw: kw, loading: true };
@@ -1407,6 +1583,8 @@ function afterTask() {
     return;
   }
   completeTask(t);
+  S.pass = S.pass || {};
+  S.pass[t.key] = { at: Date.now(), level: "通过" };
   S.last = { task: t, judge: { level: "good", hits: [], miss: [] } };
   S.screen = "feedback";
   paint(false);
@@ -1417,8 +1595,10 @@ function submitAnswer() {
   const ta = document.getElementById("ans");
   const text = ta ? ta.value : "";
   const j = judge(t.ask, text);
-  S.answers.push({ q: t.ask.q, a: text, level: j.level });
+  S.answers.push({ q: t.ask.q, a: text, level: j.level, at: Date.now(), key: t.key });
   completeTask(t);
+  S.pass = S.pass || {};
+  S.pass[t.key] = { at: Date.now(), level: j.level };
   S.last = { task: t, judge: j };
   S.screen = "feedback";
   paint(false);
