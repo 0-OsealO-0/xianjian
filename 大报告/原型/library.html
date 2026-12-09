@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>课程资料库 · 先见</title>
+<meta name="description" content="先见课程资料库：北大、东南、清华、浙大四所高校的课程资料索引，按学校、课程、类型、年份检索期末试题、答案、课件与笔记，下载走国内加速。">
+<link rel="stylesheet" href="styles.css?v=338">
+<link rel="stylesheet" href="library.css?v=5">
+</head>
+<body>
+
+<header class="lb-head">
+  <div class="lb-head-inner">
+    <a class="lb-back" href="index.html">← 返回先见</a>
+    <div class="lb-head-row">
+      <h1 class="lb-title">课程资料库</h1>
+      <p class="lb-sub" id="metaLine">正在载入索引…</p>
+    </div>
+  </div>
+</header>
+
+<main class="lb-main">
+  <div class="lb-inner">
+    <section class="lb-note">
+      <div class="lb-note-main">
+        <p><b>四所高校的课程资料</b>，都来自学生自发整理的开源仓库：
+          <a href="https://github.com/lib-pku/libpku" target="_blank" rel="noopener">北大 lib-pku</a>、
+          <a href="https://github.com/zjdx1998/seucourseshare" target="_blank" rel="noopener">东南 seucourseshare</a>、
+          <a href="https://github.com/PKUanonym/REKCARC-TSC-UHT" target="_blank" rel="noopener">清华计算机</a>、
+          <a href="https://github.com/QSCTech/zju-icicles" target="_blank" rel="noopener">浙大 zju-icicles</a>。
+          共约 <b>420 门课</b>、<b>1.2 万份文件</b>。</p>
+        <p>这里<b>只做索引</b>：文件仍在各自的 GitHub 仓库里，本页不复制、不存储。下载默认走国内加速（gh-proxy），另留 GitHub 原链。
+          <span class="lb-warn">版权归原作者，仅供个人学习，请勿二次分发或收费。</span>
+          若你是权利人希望撤下，请直接联系对应仓库的维护者。</p>
+        <p>上方按钮切换<b>学校</b>，每所学校的资料类型和课程编号都不一样；「先见」标的是与本项目课程对应的课，「AI」标的是人工智能相关课程。
+          没有对应课的条目也保留——同一门课看别人学校怎么考，本身就是一种参照。</p>
+      </div>
+      <div class="lb-note-actions">
+        <a class="btn" href="https://github.com/lib-pku/libpku" target="_blank" rel="noopener">北大仓库</a>
+        <a class="btn" href="https://github.com/zjdx1998/seucourseshare" target="_blank" rel="noopener">东南仓库</a>
+        <a class="btn" href="https://github.com/PKUanonym/REKCARC-TSC-UHT" target="_blank" rel="noopener">清华仓库</a>
+        <a class="btn" href="https://github.com/QSCTech/zju-icicles" target="_blank" rel="noopener">浙大仓库</a>
+      </div>
+    </section>
+  </div>
+
+  <div class="lb-bar">
+    <div class="lb-bar-inner">
+      <label class="lb-search">
+        <span class="sr-only">搜索课程或文件</span>
+        <input id="q" type="search" placeholder="搜课程 / 文件名 / 年份，如「高数 期末」「数电 答案」「17-18」" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="lb-chips" id="cats" aria-label="按学校筛选"></div>
+      <div class="lb-chips" id="types" aria-label="按资料类型筛选"></div>
+      <div class="lb-switches">
+        <label><input type="checkbox" id="onlyXj"> 只看与先见课程相关</label>
+        <label><input type="checkbox" id="onlyAi"> 只看 AI 相关</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="lb-inner">
+    <p class="lb-count" id="count" aria-live="polite"></p>
+    <div id="list"></div>
+    <p class="lb-empty" id="empty" hidden>没有匹配的课程。试试只搜一个词、换个学校，或清空筛选。</p>
+  </div>
+</main>
+
+<footer class="lb-foot">
+  <p>数据源：lib-pku/libpku、zjdx1998/seucourseshare、PKUanonym/REKCARC-TSC-UHT、QSCTech/zju-icicles
+    （均为学生民间整理，非学校官方，不保证准确性）· 索引由 <code>大报告/工具/build_library.py</code> 生成，
+    上游更新后重跑即可。</p>
+  <p>下载链接指向 GitHub 原始文件；「下载」经 gh-proxy 加速，若失效可改用 GitHub 原链。
+    资料版权归原作者，仅供学习参考。</p>
+</footer>
+
+<script src="library-sources.js?v=6"></script>
+<script src="library-data.js?v=6"></script>
+<script src="library-data-seu.js?v=6"></script>
+<script src="library-data-thu.js?v=6"></script>
+<script src="library-data-zju.js?v=6"></script>
+<script src="library.js?v=6"></script>
+</body>
+</html>
