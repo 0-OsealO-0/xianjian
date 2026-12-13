@@ -396,3 +396,19 @@
   .lb-bar, .lb-note-actions, .f-actions { display: none; }
   .lb-course { break-inside: avoid; }
 }
+
+/* 课程索引 */
+.lb-head { background: #1648ae; color: white; border: 0; }
+.lb-head .lb-title { color: white; font: 700 clamp(28px,4vw,42px)/1.3 var(--serif); }
+.lb-head .lb-back, .lb-head .lb-sub { color: #e5edff; }
+.library-label { font: 12px/1.6 monospace; letter-spacing: .14em; margin: 22px 0 6px; }
+.sources { margin: 14px 0; }
+.sources summary { color: var(--accent); font-size: 14px; cursor: pointer; }
+.sources .lb-note { margin-top: 14px; }
+.lb-search input { background: white; border-radius: 5px; border-color: #b2bfd6; }
+.lb-search input::placeholder { color: var(--muted); }
+
+.filter-hint { display: none; }
+@media(max-width:760px) {
+  .filter-hint { display: block; font-size: 12px; margin: 0 0 6px; color: var(--muted); }
+}

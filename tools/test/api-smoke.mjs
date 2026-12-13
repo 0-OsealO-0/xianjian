@@ -193,3 +193,12 @@ test("注册 → 未同意被拒 → 同意后写入 → 删号", async () => {
   });
   assert.equal(again.status, 401, "删号后应登录失败");
 });
+
+test("双天线实验资源可独立加载", async () => {
+  for (const [file, mime] of [["signal-lab.js", "javascript"], ["signal-lab.css", "css"], ["signal.svg", "svg"]]) {
+    const response = await fetch(base + "/" + file);
+    assert.equal(response.status, 200);
+    assert.ok(response.headers.get("content-type").includes(mime));
+    assert.ok((await response.text()).length > 100);
+  }
+});
