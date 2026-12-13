@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>课程资料库 · 先见</title>
 <meta name="description" content="先见课程资料库：北大、东南、清华、浙大四所高校的课程资料索引，按学校、课程、类型、年份检索期末试题、答案、课件与笔记，下载走国内加速。">
-<link rel="stylesheet" href="styles.css?v=338">
-<link rel="stylesheet" href="library.css?v=5">
+<link rel="stylesheet" href="styles.css?v=346">
+<link rel="stylesheet" href="library.css?v=6">
 </head>
 <body>
 
 <header class="lb-head">
   <div class="lb-head-inner">
     <a class="lb-back" href="index.html">← 返回先见</a>
-    <div class="lb-head-row">
+    <p class="library-label">XIANJIAN　/　课程索引</p><div class="lb-head-row">
       <h1 class="lb-title">课程资料库</h1>
       <p class="lb-sub" id="metaLine">正在载入索引…</p>
     </div>
@@ -22,7 +22,7 @@
 
 <main class="lb-main">
   <div class="lb-inner">
-    <section class="lb-note">
+    <details class="sources"><summary>四校馆藏　/　资料来源与使用说明</summary><section class="lb-note">
       <div class="lb-note-main">
         <p><b>四所高校的课程资料</b>，都来自学生自发整理的开源仓库：
           <a href="https://github.com/lib-pku/libpku" target="_blank" rel="noopener">北大 lib-pku</a>、
@@ -33,7 +33,7 @@
         <p>这里<b>只做索引</b>：文件仍在各自的 GitHub 仓库里，本页不复制、不存储。下载默认走国内加速（gh-proxy），另留 GitHub 原链。
           <span class="lb-warn">版权归原作者，仅供个人学习，请勿二次分发或收费。</span>
           若你是权利人希望撤下，请直接联系对应仓库的维护者。</p>
-        <p>上方按钮切换<b>学校</b>，每所学校的资料类型和课程编号都不一样；「先见」标的是与本项目课程对应的课，「AI」标的是人工智能相关课程。
+        <p>下方按钮切换<b>学校</b>，每所学校的资料类型和课程编号都不一样；「先见」标的是与本项目课程对应的课，「AI」标的是人工智能相关课程。
           没有对应课的条目也保留——同一门课看别人学校怎么考，本身就是一种参照。</p>
       </div>
       <div class="lb-note-actions">
@@ -42,7 +42,7 @@
         <a class="btn" href="https://github.com/PKUanonym/REKCARC-TSC-UHT" target="_blank" rel="noopener">清华仓库</a>
         <a class="btn" href="https://github.com/QSCTech/zju-icicles" target="_blank" rel="noopener">浙大仓库</a>
       </div>
-    </section>
+    </section></details>
   </div>
 
   <div class="lb-bar">
@@ -51,6 +51,7 @@
         <span class="sr-only">搜索课程或文件</span>
         <input id="q" type="search" placeholder="搜课程 / 文件名 / 年份，如「高数 期末」「数电 答案」「17-18」" autocomplete="off" spellcheck="false">
       </label>
+      <p class="filter-hint">左右滑动可查看更多学校和类型 ↔</p>
       <div class="lb-chips" id="cats" aria-label="按学校筛选"></div>
       <div class="lb-chips" id="types" aria-label="按资料类型筛选"></div>
       <div class="lb-switches">
