@@ -16,6 +16,7 @@ const DEFAULT = {
   resumeAt: 0,
   saves: [],
   activeSave: null,
+  lab: null,
   profile: { school: "东南大学", major: "ee", grade: "大一", hours: "4-6", interest: "" },
   units: {},
   dir: null,
@@ -138,6 +139,7 @@ function snapNow() {
     profile: JSON.parse(JSON.stringify(S.profile)),
     units: JSON.parse(JSON.stringify(S.units)),
     dir: S.dir,
+    lab: S.lab ? structuredClone(S.lab) : null,
     deferred: [...(S.deferred || [])],
     ...JSON.parse(JSON.stringify({ pass: S.pass, answers: S.answers, sub: S.sub, acc: S.acc })),
     done: (S.done || []).slice(),
@@ -160,6 +162,7 @@ function applySnap(x) {
   S.mine = (x.mine || []).slice();
   S.idea = x.idea || "";
   S.versions = (x.versions || []).slice();
+  S.lab = x.lab ? structuredClone(x.lab) : null;
   S.deferred = [...(x.deferred || [])];
   S.answers = (x.answers || []).slice();
   for (const field of ["pass", "sub", "acc"]) S[field] = JSON.parse(JSON.stringify(x[field] || {}));
@@ -191,6 +194,7 @@ function activeSave() {
 }
 
 function newSave(name) {
+  ensureSaves();
   saveCurrent();
   const id = "s" + Date.now().toString(36);
   S.saves.push({
@@ -375,7 +379,11 @@ function paint(scroll) {
     S.resumeAt = Date.now();
   }
   const html = render();
-  const swap = () => { view.innerHTML = html; syncRail(); };
+  const swap = () => {
+    view.innerHTML = html;
+    if (S.screen === "matrix") SignalLab.update(S.lab);
+    syncRail();
+  };
   const after = () => {
     if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
     save();
@@ -503,7 +511,7 @@ function screenLanding() {
     + '<p class="small muted">' + (rs ? "上次停在「" + rl + "」" : me ? "已登录，可在账号页管理同步。" : "无需注册，进度保存在当前浏览器。") + '</p></section>'
     + '<button class="plate" data-act="toMatrix"><span class="plate-top">图 01　 /　 信号与矩阵 <b>↗</b></span>'
     + '<img src="signal.svg" alt="两路信号在接收端叠加成混合波形">'
-    + '<strong>天线收到的信号混在一起，<br>怎么把它们分开？</strong><span>看看矩阵在通信里做了什么 →</span></button></div>'
+    + '<strong>天线收到的信号混在一起，<br>怎么把它们分开？</strong><span>' + (S.lab?.stage === 3 ? "查看实验记录" : S.lab ? "继续双天线实验" : "开始双天线实验") + ' →</span></button></div>'
     + '<div class="lone-links">'
     + '<a href="plan.html" target="_blank" rel="noopener">完整企划书</a>'
     + '<a href="library.html">课程资料库</a>'
@@ -850,6 +858,7 @@ function screenMap() {
     + '<p class="kicker">01　/　专业地图</p>'
     + '<h1>从 ' + dirsOf(S.profile.major).length + ' 个方向里，选一个试试。</h1>'
     + '<p class="lede">看看各个方向的第一件事。圆点代表主任务，缺少的基础知识会在途中补上。</p>'
+    + (dirsOf(S.profile.major).some(d => d.id === "comm") ? SignalLab.link(S.lab) : "")
     + '<div class="dirs">' + dirsOf(S.profile.major).map(dirCard).join("") + '</div>'
     + (S.profile.major === "cross" ? "" :
       '<div class="matrix cross"><h2 class="mini">如果你对其他专业的方向也感兴趣</h2>'
@@ -863,26 +872,18 @@ function screenMap() {
 /* ───────── 3.5 矩阵：整个网站的设计起点 ───────── */
 
 function screenMatrix() {
+  if (!S.lab) S.lab = SignalLab.start();
   const rs = resumeTarget();
   return '<div class="wrap narrow">'
     + pageBack("回到主页", "toLanding")
-    + '<p class="kicker">设计起点</p>'
-    + '<h1>先见，是从一个具体的问题开始的。</h1>'
-    + '<p class="lede">「矩阵到底用来干什么？」——几乎所有工科生都在大一把它当考试题背过，却很少有人在那时候见过它真正的样子。'
-    + '先见把顺序倒过来：先让你撞上一个必须用到它的问题，再回头学它。</p>'
+    + SignalLab.render(S.lab)
     + '<div class="matrix">'
-    + '<h2 class="mini">三个真实的场景</h2>'
-    + '<p class="small muted">下面每一条都不是类比：拆开看，里面就是矩阵乘法和特征分解。</p>'
+    + '<h2 class="mini">延伸阅读 · 矩阵还能做什么？</h2>'
+    + '<p class="small muted">展开一个应用，看看背后的数学。</p>'
     + '<div class="mcards">' + MATRIX_HOOKS.map((m) =>
       '<details class="mcard"><summary>' + m.head + "</summary><p>" + m.body + '</p><p class="muted">' + m.shows + "</p></details>").join("") + "</div>"
     + '</div>'
-    + '<div class="card soft">'
-    + '<div class="ctitle">所以先见长成这样</div>'
-    + '<ol class="tight">'
-    + '<li><b>先给方向地图。</b>不知道「要用它做什么」，知识就记不住；方向先出现，知识才有落点。</li>'
-    + '<li><b>一次只给一件事。</b>整个计划不一次摊开，只给现在能做完的那一件。</li>'
-    + '<li><b>做完追问为什么。</b>对照关键词和提示，看看自己的解释还缺哪一步。</li>'
-    + '</ol></div>'
+
     + '<div class="foot">'
     + (rs
       ? '<button class="btn primary" data-act="resume">回到上次 · ' + resumeLabel() + " →</button>"
@@ -935,6 +936,7 @@ function screenGoal() {
     + pageBack("改我的进度", "toKnow")
     + '<p class="kicker">第 3 步 · 你的计划：' + d.name + '</p>'
     + '<h1>' + d.goal + '</h1>'
+    + (d.id === "comm" ? SignalLab.link(S.lab) : "")
     + '<div class="card soft">'
     + '<div class="goalrow"><span class="muted">一共</span><b>' + p.all + " 件</b>"
     + '<span class="muted">· 按你每周 ' + S.profile.hours + ' 小时，大约 ' + e.days + ' 天</span></div>'
@@ -996,6 +998,7 @@ function screenTask() {
       + '<i></i><span>' + a + "</span></button></li>").join("") + "</ul>"
     + '<p class="stepcount">过关 ' + g.na + " / " + g.m + " 条 · 勾满才算做完</p>"
     + '</div>'
+    + (t.key === "step:comm:0" ? SignalLab.link(S.lab) : "")
     + resBlock(t)
     + ((t.k === "do" || t.k === "learn")
       ? '<div class="card soft"><p class="muted small">留痕（可以不写）</p>'
@@ -1210,6 +1213,7 @@ function screenProgress() {
           + '<i></i><span class="jt">' + t.t + "</span>"
           + '<span class="jtag">' + (ok ? (pr?.level === "good" ? "已自测" : "已完成") : cur ? "手头这件" : (S.deferred || []).includes(t.key) ? "已暂缓" : "没开始") + "</span></button></li>";
       }).join("") + "</ul></div>" : "")
+    + (S.lab || S.dir === "comm" ? SignalLab.link(S.lab) : "")
     + savesBlock()
     + '<div class="card"><p class="muted small">练习记录</p>'
     + (S.achieved.length
@@ -1653,6 +1657,16 @@ function submitAnswer() {
 function esc(s) {
   return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
+
+SignalLab.bind(() => S.lab, save, () => {
+  // 局部替换，避免换题触发整页过渡。
+  const section = document.querySelector(".signal-lab");
+  section.outerHTML = SignalLab.render(S.lab);
+  SignalLab.update(S.lab);
+  save();
+  document.getElementById("lab-title").focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+});
 
 /* 启动 */
 if (S.screen === "task" || S.screen === "check" || S.screen === "feedback") {
