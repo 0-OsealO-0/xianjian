@@ -16,6 +16,8 @@
 */
 
 import http from "node:http";
+import { feed, sources } from "./opportunities.mjs";
+import { detail } from "./notice.mjs";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -168,6 +170,19 @@ const server = http.createServer(async (req, res) => {
         })
       );
       return;
+    }
+    if (u.pathname === "/api/opportunities/detail") {
+      const row=(await feed(false)).items.find(x=>x.url===u.searchParams.get("url"));
+      if(!row || !sources.some(([,base])=>new URL(base).origin===new URL(row.url).origin)){
+        return res.writeHead(404).end();
+      }
+      const data=await detail(row);
+      return res.writeHead(200, {"content-type":"application/json; charset=utf-8"}).end(JSON.stringify(data));
+    }
+    if (u.pathname === "/api/opportunities") {
+      const data = await feed();
+      res.writeHead(200, {"content-type":"application/json; charset=utf-8","cache-control":"no-store"});
+      return res.end(JSON.stringify(data));
     }
     if (await handleApi(req, res, u)) return;
     if (u.pathname === "/api/search") {

@@ -1,0 +1,40 @@
+.prep-next{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;width:100%;padding:13px 16px;margin:16px 0;background:#1f4fd809;color:var(--ink);border:0;border-left:3px solid var(--accent);font:inherit;text-align:left;cursor:pointer}
+.prep-next b,.daily a,.daily summary,.daily small{color:var(--accent)}
+.prep-next span{font-size:14px}
+.daily{overflow-wrap:anywhere;padding-bottom:70px}
+.daily h1{margin-bottom:12px}
+.daily h2{margin:36px 0 12px;font:700 24px var(--serif)}
+.daily h3{margin:8px 0;font:700 20px/1.5 var(--serif)}
+.daily p{font-size:15px;line-height:1.75;color:var(--ink2);margin:6px 0 12px}
+.daily a{font-size:14px;text-decoration:none}
+.daily a:hover{text-decoration:underline}
+.daily .prep-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0}
+.prep-item,.daily .route{padding:20px 22px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:16px 0}
+.prep-item{border-top:3px solid var(--accent)}
+.prep-item.core{border-top-color:var(--green)}
+.prep-item.core small{color:var(--green)}
+.prep-item .prep-buttons:last-child{margin-bottom:0}
+.daily summary{cursor:pointer;font-size:14px}
+.daily details{margin:14px 0}
+.daily progress{width:65%;height:8px;accent-color:var(--green);margin-right:10px}
+.daily>ol,.daily .route ol{padding:0;list-style:none}
+.daily>ol li,.daily .route li{display:grid;grid-template-columns:108px 1fr;gap:8px;font-size:14px;padding:12px 0;border-top:1px solid var(--line)}
+.daily li span{font-variant-numeric:tabular-nums;color:var(--accent)}
+.daily .route li p,.daily .prep-note{color:#645f57;font-size:14px;margin:4px 0}
+.daily .warn{color:var(--amber)}
+.daily .prep-log{color:var(--green)}
+.daily .readiness,.daily .worked{margin:16px 0;padding:16px;background:#1f4fd808;border-left:3px solid var(--accent)}
+.readiness h4{font-size:18px;margin:6px 0}
+.check-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:14px;border-top:1px solid var(--line);padding:10px 0}
+.daily.assess-dialog{position:fixed;box-sizing:border-box;inset:0;margin:auto;max-width:min(560px,94vw);width:100%;max-height:88dvh;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:clamp(16px,4vw,30px);overscroll-behavior:contain;line-height:1.6}
+.assess-dialog::backdrop{background:#1b253a66}
+.assess-dialog .close-exam{float:right}
+.assess-dialog .exam-content{clear:both}
+.assess-dialog label{display:block;margin:12px 0}
+.assess-dialog textarea,.assess-dialog input[type=text]{font:inherit;color:inherit;background:var(--paper);border:1px solid #bfb9b0;border-radius:6px;display:block;width:100%;padding:8px;margin-top:6px}
+.assess-dialog fieldset{min-width:0;margin:16px 0;border:1px solid var(--line);border-radius:8px;padding:12px}
+.assess-dialog legend{max-width:100%}
+.prep-levels{margin:12px 0;border-block:1px solid var(--line);padding:12px 0;font-size:14px}
+.prep-levels label{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px}
+.prep-levels select{background:var(--paper);color:var(--ink);font:inherit;border:1px solid var(--line);padding:5px 10px;border-radius:6px}
+@media(max-width:540px){.prep-item,.daily .route{padding:16px}.daily>ol li,.daily .route li{grid-template-columns:1fr;gap:4px}.daily .prep-buttons{gap:8px}.daily .prep-buttons a{width:100%}}

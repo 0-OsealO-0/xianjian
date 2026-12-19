@@ -27,6 +27,7 @@ const DEFAULT = {
   sub: {},
   acc: {},
   deferred: [],
+  prep: {},
   pass: {},
   review: null,
   mine: [],
@@ -136,6 +137,7 @@ function resumeTo() {
 */
 function snapNow() {
   return {
+    prep: structuredClone(S.prep || {}),
     profile: JSON.parse(JSON.stringify(S.profile)),
     units: JSON.parse(JSON.stringify(S.units)),
     dir: S.dir,
@@ -153,6 +155,7 @@ function snapNow() {
 
 function applySnap(x) {
   if (!x) return;
+  S.prep = structuredClone(x.prep || {});
   if (x.profile) S.profile = Object.assign({}, S.profile, x.profile);
   S.units = x.units || {};
   S.dir = x.dir || null;
@@ -292,6 +295,11 @@ function deferTask(t) {
 }
 
 function completeTask(t) {
+  if (!S.done.includes(t.key)) {
+    const day = new Date(Date.now()+28800000).toISOString().slice(0,10);
+    const main = (S.prep ??= {}).main ??= {};
+    main[day] = (main[day] || 0) + (t.min || 0);
+  }
   S.deferred = (S.deferred || []).filter(k => k !== t.key);
   if (S.done.indexOf(t.key) < 0) S.done.push(t.key);
   if (t.k === "learn") {
@@ -381,6 +389,7 @@ function paint(scroll) {
   const html = render();
   const swap = () => {
     view.innerHTML = html;
+    window.dailyPrep?.refresh();
     if (S.screen === "matrix") SignalLab.update(S.lab);
     syncRail();
   };
@@ -466,6 +475,7 @@ function syncRail() {
 
 function render() {
   switch (S.screen) {
+    case "today": return '<div class="wrap narrow daily">' + pageBack("回到主页","toLanding") + '<div id="daily-plan">正在读取准备路线…</div></div>';
     case "landing": return screenLanding();
     case "hello": return screenHello();
     case "intro": return screenIntro();
@@ -513,6 +523,9 @@ function screenLanding() {
     + '<img src="signal.svg" alt="两路信号在接收端叠加成混合波形">'
     + '<strong>天线收到的信号混在一起，<br>怎么把它们分开？</strong><span>' + (S.lab?.stage === 3 ? "查看实验记录" : S.lab ? "继续双天线实验" : "开始双天线实验") + ' →</span></button></div>'
     + '<div class="lone-links">'
+    + '<a data-act="today">今日学习</a>'
+    + '<a href="opportunities.html">校园机会 ↗</a>'
+    + '<a href="calendar.html">未来机会日历</a>'
     + '<a href="plan.html" target="_blank" rel="noopener">完整企划书</a>'
     + '<a href="library.html">课程资料库</a>'
     + '<a data-act="toAbout">它为什么长这样</a>'
@@ -1273,6 +1286,9 @@ document.addEventListener("click", async (ev) => {
   if (!b) return;
   const act = b.dataset.act;
 
+  if (act === "today") {
+    location.href="index.html#today"; return;
+  }
   if (act === "railToggle") {
     if (!rail) return;
     const open = rail.classList.toggle("open");
@@ -1669,6 +1685,19 @@ SignalLab.bind(() => S.lab, save, () => {
 });
 
 /* 启动 */
+function openTodayLink() {
+  if (location.hash !== "#today") return;
+  S.screen="today";
+  history.replaceState(null,"",location.pathname+location.search);
+  return true;
+}
+openTodayLink();
+window.addEventListener("hashchange",()=>{ if(openTodayLink())paint(true); });
+if (/^https?:$/.test(location.protocol)) {
+  if(S.screen==="today")location.replace("index.html#today");
+} else {
+  window.dailyPrep={refresh(){const el=document.getElementById("daily-plan");if(el)el.textContent="请通过先见本地服务打开今日学习。"}};
+}
 if (S.screen === "task" || S.screen === "check" || S.screen === "feedback") {
   if (!S.dir || !currentTask()) S.screen = S.dir ? "finished" : "map";
 }

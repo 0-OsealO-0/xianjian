@@ -8,7 +8,7 @@ try {
   page.setDefaultTimeout(3000);
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
-  await page.goto(new URL("../../大报告/原型/index.html", import.meta.url).href);
+  await page.goto(new URL("../../大报告/原型/study.html", import.meta.url).href);
   const open = () => page.click(".plate");
   const lock = page.locator("[data-lab=lock]");
   const set = async (a,b) => {

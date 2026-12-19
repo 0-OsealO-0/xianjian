@@ -1,0 +1,554 @@
+{
+  "checked": {
+    "计算机学院": "2026-12-19T12:22:53.444Z",
+    "电子设计竞赛": "2026-12-19T12:22:53.411Z",
+    "教务处": "2026-12-19T12:22:53.606Z",
+    "信息学院 · 出国交流": "2026-12-19T12:22:53.424Z",
+    "电子学院 · 本科培养": "2026-12-19T12:22:53.432Z",
+    "电子学院 · 资助": "2026-12-19T12:22:53.455Z",
+    "国际合作处 · 出国项目": "2026-12-19T12:22:53.460Z",
+    "计算机学院 · 学工": "2026-12-19T12:22:53.450Z",
+    "信息学院 · 资助": "2026-12-19T12:22:53.465Z"
+  },
+  "failed": [],
+  "items": [
+    {
+      "source": "教务处",
+      "title": "关于2027年东南大学大学生英语竞赛暨2027年全国大学生英语竞赛初赛的报名通知",
+      "date": "2026-12-16",
+      "kind": "竞赛",
+      "url": "https://jwc.seu.edu.cn/2026/1216/c71422a594590/page.htm",
+      "deadlines": [
+        "2027-03-15"
+      ]
+    },
+    {
+      "source": "信息学院 · 资助",
+      "title": "【研究生】关于开展2026-2027学年家庭经济困难研究生寒假返乡路费补助工作的通知",
+      "date": "2026-12-04",
+      "kind": "奖助学金",
+      "url": "https://radio.seu.edu.cn/2026/1204/c20241a593207/page.htm",
+      "deadlines": []
+    },
+    {
+      "source": "计算机学院 · 学工",
+      "title": "【本科生】关于开展东南大学2026-2027学年有温度的资助：“暖归”返乡补助的通知",
+      "date": "2026-12-03",
+      "kind": "奖助学金",
+      "url": "https://cse.seu.edu.cn/2026/1203/c49447a591742/page.htm",
+      "deadlines": []
+    },
+    {
+      "source": "教务处",
+      "title": "关于组织参加ASC27世界大学生超级计算机竞赛的通知",
+      "date": "2026-11-26",
+      "kind": "竞赛",
+      "url": "https://jwc.seu.edu.cn/2026/1126/c71422a590998/page.htm",
+      "deadlines": [
+        "2026-12-10"
+      ]
+    },
+    {
+      "source": "教务处",
+      "title": "关于举办东南大学第十七届本科生创新体验竞赛的通知",
+      "date": "2026-11-24",
+      "kind": "竞赛",
+      "url": "https://jwc.seu.edu.cn/2026/1124/c71422a590678/page.htm",
+      "deadlines": [
+        "2026-12-09",
+        "2026-12-24"
+      ]
+    },
+    {
+      "source": "教务处",
+      "title": "2027年加拿大阿尔伯塔大学科研实习项目的申请报名通知（CSC资助）",
+      "date": "2026-11-24",
+      "kind": "科研招募",
+      "url": "https://jwc.seu.edu.cn/2026/1124/c71422a590616/page.htm",
+      "deadlines": []
+    },
+    {
+      "source": "教务处",
+      "title": "关于举办东南大学第十届本科生工程训练综合能力竞赛的通知",
+      "date": "2026-11-11",
+      "kind": "竞赛",
+      "url": "https://jwc.seu.edu.cn/2026/1111/c71422a589242/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "关于组织参加第十八届蓝桥杯全国大学生软件和信息技术大赛的通知",
+      "date": "2026-11-09",
+      "kind": "竞赛",
+      "url": "https://jwc.seu.edu.cn/2026/1109/c71422a588926/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "关于做好2026-2027学年学习优秀生选拔和培养工作的通知",
+      "date": "2026-11-06",
+      "kind": "项目招募",
+      "url": "https://jwc.seu.edu.cn/2026/1106/c71422a588808/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "2027年牛津大学短期/学年访问生项目线上宣讲会",
+      "date": "2026-11-03",
+      "kind": "国际交流",
+      "url": "https://jwc.seu.edu.cn/2026/1103/c71422a588512/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "2027-2028学年牛津大学注册访问生（VSP）项目报名通知",
+      "date": "2026-11-03",
+      "kind": "国际交流",
+      "url": "https://jwc.seu.edu.cn/2026/1103/c71422a588507/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "2027年天普大学联合培养DBMD交流项目报名通知",
+      "date": "2026-11-03",
+      "kind": "国际交流",
+      "url": "https://jwc.seu.edu.cn/2026/1103/c71422a588493/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "【延期通知】关于2026年第二批“东南大学瑞华圆梦奖学金”的报名通知",
+      "date": "2026-11-03",
+      "kind": "奖助学金",
+      "url": "https://jwc.seu.edu.cn/2026/1103/c71422a588482/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "关于 2027 年美国大学生数学建模竞赛报名通知",
+      "date": "2026-11-02",
+      "kind": "竞赛",
+      "url": "https://jwc.seu.edu.cn/2026/1102/c71422a588339/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "关于举办东南大学第十九届节能减排社会实践与科技创新竞赛的通知",
+      "date": "2026-11-01",
+      "kind": "竞赛",
+      "url": "https://jwc.seu.edu.cn/2026/1101/c71422a588250/page.htm"
+    },
+    {
+      "source": "计算机学院",
+      "title": "Harnessing Multimodal AI for Knowledge-Enhanced Computational Pathology",
+      "date": "2026-10-31",
+      "kind": "学术活动",
+      "url": "https://cse.seu.edu.cn/2026/1111/c53564a589257/page.htm"
+    },
+    {
+      "source": "计算机学院",
+      "title": "Route by Graph, Ground in Text: Efficient and Faithful Graph RAG for Multi-hop Question Answering",
+      "date": "2026-10-31",
+      "kind": "学术活动",
+      "url": "https://cse.seu.edu.cn/2026/1111/c53564a589238/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "关于举办东南大学 2026 年大学生生命科学竞赛（科学探究类）的通知",
+      "date": "2026-10-29",
+      "kind": "竞赛",
+      "url": "https://jwc.seu.edu.cn/2026/1029/c71422a588052/page.htm"
+    },
+    {
+      "source": "计算机学院",
+      "title": "基于大模型的多模态情感识别",
+      "date": "2026-10-27",
+      "kind": "学术活动",
+      "url": "https://cse.seu.edu.cn/2026/1111/c53564a589261/page.htm"
+    },
+    {
+      "source": "计算机学院",
+      "title": "普适化抑郁评估与智能心理干预",
+      "date": "2026-10-27",
+      "kind": "学术活动",
+      "url": "https://cse.seu.edu.cn/2026/1111/c53564a589260/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "加州大学欧文分校工学院项目宣讲会",
+      "date": "2026-10-26",
+      "kind": "学术活动",
+      "url": "https://jwc.seu.edu.cn/2026/1026/c71422a587520/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "关于申请2026年第二批东南大学本科生国际交流学习资助（三个月及以上学期交流）的报名通知",
+      "date": "2026-10-26",
+      "kind": "奖助学金",
+      "url": "https://jwc.seu.edu.cn/2026/1026/c71422a587502/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "2027年加州大学尔湾分校3+1+Access硕博联合培养项目报名通知",
+      "date": "2026-10-23",
+      "kind": "国际交流",
+      "url": "https://jwc.seu.edu.cn/2026/1023/c71422a587344/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "关于组织参加 2026 两岸新锐设计竞赛·华灿奖的通知",
+      "date": "2026-10-22",
+      "kind": "竞赛",
+      "url": "https://jwc.seu.edu.cn/2026/1022/c71422a587143/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "关于申报“2027 年东南大学校院级 SRTP 项目”的通知",
+      "date": "2026-10-21",
+      "kind": "科研招募",
+      "url": "https://jwc.seu.edu.cn/2026/1020/c71422a586754/page.htm"
+    },
+    {
+      "source": "计算机学院 · 学工",
+      "title": "【本科生】关于开展2026年秋学期本科生教育基金会奖助学金评审工作的通知",
+      "date": "2026-10-18",
+      "kind": "奖助学金",
+      "url": "https://cse.seu.edu.cn/2026/1018/c49447a586454/page.htm"
+    },
+    {
+      "source": "计算机学院 · 学工",
+      "title": "【研究生】关于做好学院2026年秋季学期研究生教育基金会奖助学金评审工作的通知",
+      "date": "2026-10-17",
+      "kind": "奖助学金",
+      "url": "https://cse.seu.edu.cn/2026/1017/c49447a586410/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "关于举办东南大学第十三届大学生健康素养竞赛的通知",
+      "date": "2026-10-14",
+      "kind": "竞赛",
+      "url": "https://jwc.seu.edu.cn/2026/1014/c71422a585948/page.htm"
+    },
+    {
+      "source": "计算机学院 · 学工",
+      "title": "【本科生】关于做好东南大学2026年国家助学金评审工作的通知",
+      "date": "2026-10-13",
+      "kind": "奖助学金",
+      "url": "https://cse.seu.edu.cn/2026/1013/c49447a585908/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "2027寒假剑桥大学学术科研项目报名通知",
+      "date": "2026-10-13",
+      "kind": "科研招募",
+      "url": "https://jwc.seu.edu.cn/2026/1013/c71422a585896/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "2027年冬春季学期美国加州大学圣芭芭拉分校访学项目报名通知",
+      "date": "2026-10-12",
+      "kind": "国际交流",
+      "url": "https://jwc.seu.edu.cn/2026/1012/c71422a585706/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "2025年秋季学期滑铁卢大学GOALS项目报名通知",
+      "date": "2026-10-10",
+      "kind": "项目招募",
+      "url": "https://jwc.seu.edu.cn/2025/0220/c71422a519100/page.htm"
+    },
+    {
+      "source": "计算机学院 · 学工",
+      "title": "【研究生】关于做好学院2026年研究生小米特等奖学金（教育基金会）差额推荐工作的通知",
+      "date": "2026-10-08",
+      "kind": "奖助学金",
+      "url": "https://cse.seu.edu.cn/2026/1008/c49447a585132/page.htm"
+    },
+    {
+      "source": "教务处",
+      "title": "【转】关于举办2026 年天津市大学生新工科实践创新大赛的通知",
+      "date": "2026-10-08",
+      "kind": "竞赛",
+      "url": "https://jwc.seu.edu.cn/2026/1008/c71422a585104/page.htm"
+    },
+    {
+      "source": "计算机学院 · 学工",
+      "title": "【研究生】关于做好学院2026-2027学年秋学期研究生学业奖学金评审工作的通知",
+      "date": "2026-09-30",
+      "kind": "奖助学金",
+      "url": "https://cse.seu.edu.cn/2026/0930/c49447a584926/page.htm"
+    },
+    {
+      "source": "计算机学院 · 学工",
+      "title": "【研究生】关于做好学院2026年研究生国家奖学金和至善奖学金评审工作的通知",
+      "date": "2026-09-30",
+      "kind": "奖助学金",
+      "url": "https://cse.seu.edu.cn/2026/0930/c49447a584919/page.htm"
+    },
+    {
+      "source": "计算机学院",
+      "title": "Is There a Scaling Law for Multi-agent LLM Systems?",
+      "date": "2026-09-24",
+      "kind": "学术活动",
+      "url": "https://cse.seu.edu.cn/2026/1111/c53564a589263/page.htm"
+    },
+    {
+      "source": "计算机学院",
+      "title": "Leveraging Large Language Models for Software Security",
+      "date": "2026-09-12",
+      "kind": "学术活动",
+      "url": "https://cse.seu.edu.cn/2026/1111/c53564a589265/page.htm"
+    },
+    {
+      "source": "计算机学院",
+      "title": "AgentOS:企业级智能体平台",
+      "date": "2026-09-02",
+      "kind": "学术活动",
+      "url": "https://cse.seu.edu.cn/2026/1111/c53564a589267/page.htm"
+    },
+    {
+      "source": "计算机学院",
+      "title": "通向物理视觉",
+      "date": "2026-09-01",
+      "kind": "学术活动",
+      "url": "https://cse.seu.edu.cn/2026/1111/c53564a589271/page.htm"
+    },
+    {
+      "source": "计算机学院",
+      "title": "神经科学启发的类脑计算",
+      "date": "2026-09-01",
+      "kind": "学术活动",
+      "url": "https://cse.seu.edu.cn/2026/1111/c53564a589270/page.htm"
+    },
+    {
+      "source": "计算机学院",
+      "title": "Provable Training Data Identification for Large Language Models",
+      "date": "2026-08-10",
+      "kind": "学术活动",
+      "url": "https://cse.seu.edu.cn/2026/1111/c53564a589272/page.htm"
+    },
+    {
+      "source": "计算机学院",
+      "title": "大模型时代的声明检测：从静态文本到社会演化",
+      "date": "2026-07-13",
+      "kind": "学术活动",
+      "url": "https://cse.seu.edu.cn/2026/1111/c53564a589274/page.htm"
+    },
+    {
+      "source": "计算机学院",
+      "title": "Rethinking How Large Language Models Learn from Themselves",
+      "date": "2026-07-13",
+      "kind": "学术活动",
+      "url": "https://cse.seu.edu.cn/2026/1111/c53564a589273/page.htm"
+    },
+    {
+      "source": "计算机学院",
+      "title": "Scalable Computing Systems and AI Solutions for Graph and Spatial Data Analytics",
+      "date": "2026-06-22",
+      "kind": "学术活动",
+      "url": "https://cse.seu.edu.cn/2026/1111/c53564a589275/page.htm"
+    },
+    {
+      "source": "计算机学院",
+      "title": "DeepVisual Agent：从意图到视觉交付的全链路智能体",
+      "date": "2026-05-14",
+      "kind": "学术活动",
+      "url": "https://cse.seu.edu.cn/2026/0520/c53564a568265/page.htm"
+    },
+    {
+      "source": "电子设计竞赛",
+      "title": "竞赛信息 | 东南大学第二十八届电子设计竞赛比赛通知",
+      "date": "2026-04-28",
+      "kind": "竞赛",
+      "url": "https://eae.seu.edu.cn/2026/0602/c47998a569802/page.htm"
+    },
+    {
+      "source": "信息学院 · 出国交流",
+      "title": "申报国家公派研究生项目（CSC）（请自行查阅研究生院官网）",
+      "date": "2026-03-01",
+      "kind": "国际交流",
+      "url": "https://radio.seu.edu.cn/2023/0309/c27480a436456/page.htm"
+    },
+    {
+      "source": "信息学院 · 出国交流",
+      "title": "研究生境外参加国际会议",
+      "date": "2026-01-17",
+      "kind": "国际交流",
+      "url": "https://radio.seu.edu.cn/2024/1206/c27480a513894/page.htm"
+    },
+    {
+      "source": "信息学院 · 资助",
+      "title": "【研究生】关于开展2025-2026学年家庭经济困难研究生寒假返乡路费补助工作的通知",
+      "date": "2025-12-04",
+      "kind": "奖助学金",
+      "url": "https://radio.seu.edu.cn/2025/1204/c20241a547794/page.htm"
+    },
+    {
+      "source": "电子学院 · 资助",
+      "title": "关于开展东南大学2025-2026学年 有温度的资助：“暖归”返乡补助的通知",
+      "date": "2025-12-02",
+      "kind": "奖助学金",
+      "url": "https://electronic.seu.edu.cn/2025/1202/c11522a547444/page.htm"
+    },
+    {
+      "source": "电子设计竞赛",
+      "title": "关于举办“东南大学2025年第二十七届电子设计竞赛”的通知及竞赛章程",
+      "date": "2025-04-02",
+      "kind": "竞赛",
+      "url": "https://eae.seu.edu.cn/2025/0526/c47998a528835/page.htm"
+    },
+    {
+      "source": "电子学院 · 资助",
+      "title": "关于开展2024-2025学年“学子还乡，有爱相伴”寒假路费补助计划的通知",
+      "date": "2024-12-09",
+      "kind": "奖助学金",
+      "url": "https://electronic.seu.edu.cn/2024/1209/c11522a514019/page.htm"
+    },
+    {
+      "source": "电子学院 · 资助",
+      "title": "关于开展2024-2025学年“梦想与远方” 发展型资助育人文化研学短期项目（扬州）相关工作的通知",
+      "date": "2024-10-11",
+      "kind": "奖助学金",
+      "url": "https://electronic.seu.edu.cn/2024/1011/c11522a506071/page.htm"
+    },
+    {
+      "source": "电子学院 · 资助",
+      "title": "关于开展2024-2025学年学生资助宣传大使相关工作的通知",
+      "date": "2024-09-13",
+      "kind": "奖助学金",
+      "url": "https://electronic.seu.edu.cn/2024/0913/c11522a502784/page.htm"
+    },
+    {
+      "source": "电子设计竞赛",
+      "title": "2023校嵌入式竞赛赛通知与章程",
+      "date": "2023-03-01",
+      "kind": "竞赛",
+      "url": "https://eae.seu.edu.cn/2023/0828/c47998a461570/page.htm"
+    },
+    {
+      "source": "国际合作处 · 出国项目",
+      "title": "2023年北海道大学暑期项目报名通知",
+      "date": "2023-02-24",
+      "kind": "国际交流",
+      "url": "https://oic.seu.edu.cn/2023/0224/c69044a582037/page.htm"
+    },
+    {
+      "source": "国际合作处 · 出国项目",
+      "title": "加州大学圣塔芭芭拉分校学期交流项目宣讲会",
+      "date": "2023-02-24",
+      "kind": "国际交流",
+      "url": "https://oic.seu.edu.cn/2023/0224/c69044a582044/page.htm"
+    },
+    {
+      "source": "国际合作处 · 出国项目",
+      "title": "2023年大阪大学暑期科研项目报名通知",
+      "date": "2023-02-22",
+      "kind": "科研招募",
+      "url": "https://oic.seu.edu.cn/2023/0222/c69044a582038/page.htm"
+    },
+    {
+      "source": "国际合作处 · 出国项目",
+      "title": "2022年亚琛工业大学线上宣讲会通知",
+      "date": "2022-09-28",
+      "kind": "学术活动",
+      "url": "https://oic.seu.edu.cn/2022/0928/c69044a582045/page.htm"
+    },
+    {
+      "source": "国际合作处 · 出国项目",
+      "title": "瑞典皇家理工学院 2023年硕士项目及博士项目在线宣讲会",
+      "date": "2022-09-16",
+      "kind": "学术活动",
+      "url": "https://oic.seu.edu.cn/2022/0916/c69044a582046/page.htm"
+    },
+    {
+      "source": "国际合作处 · 出国项目",
+      "title": "2022年大阪大学“可持续发展的3分钟灵感”主题视频比赛通知",
+      "date": "2022-09-16",
+      "kind": "竞赛",
+      "url": "https://oic.seu.edu.cn/2022/0916/c69044a582039/page.htm"
+    },
+    {
+      "source": "国际合作处 · 出国项目",
+      "title": "2023年 巴黎理工学院 IP PARIS 3+2项目报名通知",
+      "date": "2022-09-08",
+      "kind": "项目招募",
+      "url": "https://oic.seu.edu.cn/2022/0908/c69044a582022/page.htm"
+    },
+    {
+      "source": "国际合作处 · 出国项目",
+      "title": "2023年巴黎理工学院IP PARIS 工程师项目报名通知",
+      "date": "2022-07-11",
+      "kind": "项目招募",
+      "url": "https://oic.seu.edu.cn/2022/0711/c69044a582023/page.htm"
+    },
+    {
+      "source": "国际合作处 · 出国项目",
+      "title": "2023年巴黎高科9+9国际工程师项目报名通知",
+      "date": "2022-07-11",
+      "kind": "项目招募",
+      "url": "https://oic.seu.edu.cn/2022/0711/c69044a582024/page.htm"
+    },
+    {
+      "source": "国际合作处 · 出国项目",
+      "title": "剑桥大学南京科技创新中心Impulse创业营项目报名通知",
+      "date": "2022-04-06",
+      "kind": "项目招募",
+      "url": "https://oic.seu.edu.cn/2022/0406/c69044a582025/page.htm"
+    },
+    {
+      "source": "电子设计竞赛",
+      "title": "2022年东南大学嵌入式校赛通知与章程",
+      "date": "2022-03-01",
+      "kind": "竞赛",
+      "url": "https://eae.seu.edu.cn/2023/0828/c47998a461571/page.htm"
+    },
+    {
+      "source": "国际合作处 · 出国项目",
+      "title": "大阪大学在线宣讲会及日本在线大学留学说明会",
+      "date": "2022-02-21",
+      "kind": "学术活动",
+      "url": "https://oic.seu.edu.cn/2022/0221/c69044a582049/page.htm"
+    },
+    {
+      "source": "国际合作处 · 出国项目",
+      "title": "法国高等教育署（Campus France）留学法国宣讲会",
+      "date": "2021-12-10",
+      "kind": "学术活动",
+      "url": "https://oic.seu.edu.cn/2021/1210/c69044a582050/page.htm"
+    },
+    {
+      "source": "电子设计竞赛",
+      "title": "2021年东南大学嵌入式校赛通知与章程",
+      "date": "2021-03-15",
+      "kind": "竞赛",
+      "url": "https://eae.seu.edu.cn/2023/0828/c47998a461573/page.htm"
+    },
+    {
+      "source": "电子设计竞赛",
+      "title": "2021关于举办“东南大学2021年第二十三届电子设计竞赛”的通知",
+      "date": "2021-03-05",
+      "kind": "竞赛",
+      "url": "https://eae.seu.edu.cn/2023/0828/c47998a461512/page.htm"
+    },
+    {
+      "source": "电子设计竞赛",
+      "title": "2020关于举办“东南大学第十三届嵌入式系统设计竞赛”的通知",
+      "date": "2020-07-29",
+      "kind": "竞赛",
+      "url": "https://eae.seu.edu.cn/2023/0828/c47998a461574/page.htm"
+    },
+    {
+      "source": "电子设计竞赛",
+      "title": "2020关于举办“东南大学2020年第二十二届电子设计竞赛”的通知(校发文)",
+      "date": "2020-03-30",
+      "kind": "竞赛",
+      "url": "https://eae.seu.edu.cn/2023/0828/c47998a461514/page.htm"
+    },
+    {
+      "source": "电子设计竞赛",
+      "title": "2019关于举办“东南大学2019年第二十一届电子设计竞赛”的通知（校发文）",
+      "date": "2019-03-06",
+      "kind": "竞赛",
+      "url": "https://eae.seu.edu.cn/2023/0828/c47998a461515/page.htm"
+    },
+    {
+      "source": "电子设计竞赛",
+      "title": "关于举办“东南大学 2018年第二十届电子设计竞赛”的通知",
+      "date": "2018-03-20",
+      "kind": "竞赛",
+      "url": "https://eae.seu.edu.cn/2023/0828/c47998a461517/page.htm"
+    }
+  ]
+}
