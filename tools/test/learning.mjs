@@ -7,7 +7,7 @@ try {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  await page.goto(new URL("../../大报告/原型/index.html", import.meta.url).href);
+  await page.goto(new URL("../../大报告/原型/study.html", import.meta.url).href);
   for (const width of [320, 390, 820, 1366]) {
     await page.setViewportSize({ width, height: 800 });
     assert.equal(await page.evaluate(() => document.body.scrollWidth), width);

@@ -1,0 +1,92 @@
+.home{--accent:#204bb5;--paper:#f7f6f1;--ink:#19263a;--card:#fffefa;color:var(--ink);background:var(--paper);font-size:15px;line-height:1.65}
+.home .frame{width:min(1050px,91%);margin:auto}
+.home .top{border-bottom:1px solid var(--line);background:var(--card)}
+.home .top .frame,.home nav,.home nav a,.home .heading,.home h2,.home .entry,.home .barline,.home .chips,.home .search,.home .unit{display:flex;align-items:center;gap:14px}
+.home .top .frame{height:76px}
+.home a,.home button{color:var(--accent);font:inherit;text-decoration:none;cursor:pointer}
+.home button{border:none;background:transparent;padding:0}
+.home a:hover,.home button:hover{color:#13358b;text-decoration:underline;text-underline-offset:4px}
+.home .logo{font:700 34px var(--logo);color:var(--ink)}
+.home .school{padding-left:16px;border-left:1px solid var(--line);color:#646974;font-size:14px}
+.home nav{margin:auto;gap:36px}
+.home nav a{padding:9px 5px;color:#646974;gap:7px;font-weight:500}
+.home nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.home nav a[aria-current=page]{color:var(--accent);font-weight:bold;box-shadow:0 2px var(--accent)}
+.home #hub{padding:36px 0 0;min-height:68vh}
+.home h1{font:700 clamp(32px,4vw,44px)/1.35 var(--serif);margin:10px 0}
+.home h2{font:700 23px/1.5 var(--serif);margin:0 0 12px;justify-content:space-between}
+.home h2 a,.home h2 button,.home h2 small{font:400 14px system-ui}
+.home h3{font-size:18px;margin:8px 0}
+.home p,.home footer{color:#5e6570;margin:8px 0 12px}
+.home small,.home .green{font-size:13px;font-weight:500;color:var(--accent)}
+.home .green{color:var(--green)}
+.home .sky{padding:32px 38px;border-radius:18px;position:relative;overflow:hidden;background:#e7edfc url(horizon.svg) right bottom/auto 100% no-repeat;margin-bottom:32px}
+.home .sky>div{max-width:62%}
+.home .sky small{letter-spacing:.12em;font-weight:600}
+.home .sky p{margin-bottom:0}
+.home .columns{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:44px}
+.home .entry,.home .heading,.home .unit{justify-content:space-between}
+.home .heading{margin-bottom:26px}
+.home .heading h1{margin:0}
+.home .entry{border-block-start:1px solid var(--line);padding:20px 0;gap:22px}
+.home .entry p{font-size:14px;margin:6px 0 0}
+.home .project{display:block;text-align:left;color:var(--ink);font-size:18px;line-height:1.5;font-weight:600;margin-top:6px;overflow-wrap:anywhere}
+.home .box,.home .action{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:23px;margin-bottom:22px;overflow-wrap:anywhere}
+.home .box h2{font-size:20px}
+.home .action{border-left:4px solid var(--accent)}
+.home .mini{padding:12px 0;border-top:1px solid var(--line);margin-bottom:8px}
+.home .mini .project{font-size:16px}
+.home .smallbtn,.home .primary,.home .chips button{border:1px solid #cbd4e8;border-radius:24px;padding:8px 16px;font-size:14px;flex:none}
+.home .primary,.home .chips .on{background:var(--accent);color:white;border-color:var(--accent)}
+.home .saved{background:#e9efff;border-color:transparent}
+.home .barline,.home .chips{flex-wrap:wrap;margin:16px 0 0;font-size:14px}
+.home .chips{margin:16px 0 24px;gap:8px}
+.home .search input,.home label input,.home select,.home textarea{padding:11px 14px;border:1px solid #d8d9d7;background:var(--card);border-radius:9px;min-width:0;color:inherit;font:inherit}
+.home .search input{flex:1}
+.home .box label{display:grid;gap:6px;margin:14px 0}
+.home .box label.unit{display:flex;gap:12px}
+.home .box label.unit select{min-width:86px}
+.home textarea{min-height:115px;width:100%;resize:vertical}
+.home .links a{display:block;padding:12px 0;border-top:1px solid var(--line)}
+.home .detail,.home .goal{max-width:760px;margin-inline:auto}
+.home .detail h1{font-size:clamp(24px,4vw,32px);margin:24px 0 12px}
+.home .detail>p{margin-bottom:24px}
+.home summary{cursor:pointer;color:var(--accent)}
+.home details{margin:14px 0}
+.home .steps-list{padding:0;list-style:none}
+.home .steps-list li{border-top:1px solid var(--line);padding:18px 0}
+.home .months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin:24px 0}
+.home .months button{background:var(--card);padding:10px 2px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+.home .months .on{background:#e6edff;border-color:var(--accent)}
+.home .months b{display:block;color:var(--accent);font-size:21px}
+.home .warning{color:var(--amber)}
+.home footer.frame{padding:24px 0;border-top:1px solid var(--line);font-size:13px;margin-top:30px}
+.home #notice{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;background:var(--ink);color:white;border-radius:10px;padding:12px 18px;z-index:20}
+.home .empty{padding:20px 0}
+@media(max-width:810px){
+.home nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);justify-content:space-evenly;gap:0;padding:7px 0 calc(7px + env(safe-area-inset-bottom));z-index:9;border-top:1px solid var(--line)}
+.home nav a{flex:1;flex-direction:column;gap:3px;font-size:13px;padding:3px}
+.home nav a[aria-current=page]{box-shadow:none}
+.home .cal{margin-left:auto;font-size:14px}
+.home .top .frame{height:60px;gap:10px}
+.home .school{padding-left:10px}
+.home .columns{grid-template-columns:100%;gap:18px}
+.home #hub{padding-top:18px}
+.home .sky{padding:22px 18px 68px;background-size:auto 94px;margin-bottom:24px}
+.home .sky>div{max-width:100%}
+.home .sky h1{font-size:26px}
+.home .sky p{font-size:14px;max-width:80%}
+.home .entry{flex-direction:column;align-items:flex-start;gap:12px;padding:16px 0}
+.home .entry>div{width:100%}
+.home .project{font-size:17px}
+.home .box,.home .action{padding:16px}
+.home .smallbtn,.home .chips button{padding:6px 12px}
+.home .months{grid-template-columns:repeat(6,1fr)}
+.home .heading{gap:6px;margin-bottom:16px}
+.home .heading h1{font-size:26px}
+.home .heading span{font-size:13px}
+.home footer.frame{padding-bottom:110px}
+.home .search{gap:6px}
+.home .search input,.home select{padding:9px}
+.home .barline{gap:10px}
+}

@@ -3,36 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>先见 · 先看清方向，再决定学什么</title>
-<link rel="stylesheet" href="styles.css?v=346">
-<link rel="stylesheet" href="signal-lab.css?v=1">
+<title>先见 · 校园机会与行动</title>
+<link rel="icon" href="horizon.svg">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="prep.css">
+<link rel="stylesheet" href="home.css">
 </head>
-<body>
-<div class="app">
-  <aside class="rail" id="rail">
-    <button class="brand" type="button" data-act="toLanding" aria-label="先见 · 回到主页"><b>先见</b><span>方向先行</span></button>
-    <ul class="steps"></ul>
-    <button class="railtoggle" type="button" data-act="railToggle" aria-expanded="false" aria-controls="railpanel">我的</button>
-    <div class="railpanel" id="railpanel">
-      <div class="userbox" id="userbox"></div>
-      <div class="railfoot">
-        <button class="btn small" data-act="toProgress">我的进度</button>
-        <a class="btn small" href="library.html" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">课程资料库</a>
-        <p>本地优先，勾选同意才上传</p>
-      </div>
-    </div>
-  </aside>
-  <main id="view"></main>
-</div>
-<script src="data.js?v=338"></script>
-  <script src="teach.js?v=338"></script>
-  <script src="teach2.js?v=338"></script>
-  <script src="llm.js?v=338"></script>
-  <script src="majors.js?v=338"></script>
-<script src="library-map.js?v=1"></script>
-<script src="library-map-extra.js?v=1"></script>
-<script src="signal-lab.js?v=1"></script>
-<script src="app.js?v=347"></script>
-<script src="account.js?v=338"></script>
-</body>
-</html>
+<body class="home">
+<header class="top"><div class="frame"><a href="#today" class="logo">先见</a><span class="school">东南大学</span>
+<nav aria-label="主导航"></nav><a class="cal" href="#calendar">机会日历 ↗</a></div></header>
+<main class="frame" id="hub"><p>正在读取校园机会…</p></main>
+<footer class="frame" id="stamp"></footer>
+<div id="notice" role="status" hidden></div>
+<script src="data.js"></script><script src="majors.js"></script><script src="teach.js"></script><script src="teach2.js"></script>
+<script type="module" src="home.js"></script>
+</body></html>
