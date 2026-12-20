@@ -11,6 +11,20 @@ try{
   const go=name=>click('nav a[href="#'+name+'"]');
   await p.goto(base);
   await p.waitForSelector('.sky');
+  await p.waitForSelector('.brief [data-read]');
+  const initial=await p.locator('.brief .unread').count();
+  assert.ok(initial>1);
+  await click('.brief [data-read]');
+  assert.equal(await p.locator('.brief .unread').count(),initial-1);
+  await click('[data-readall]');
+  await p.reload();
+  await p.getByText('本期已读完',{exact:true}).waitFor();
+  assert.equal(await p.locator('.brief .unread').count(),0);
+  assert.equal(await p.locator('.brief').count(),initial);
+  await click('.brief .project');
+  await p.waitForSelector('.detail');
+  await click('.detail a[href="#today"]');
+  await p.waitForSelector('.sky');
   await p.evaluate(()=>{
     localStorage.removeItem('xianjian.home.v1');
     localStorage.setItem('xianjian.calendar.watch',JSON.stringify(['electronics-2027']));
@@ -18,6 +32,9 @@ try{
   });
   await p.reload();
   await p.waitForSelector('[data-finish]');
+  const progress=await p.evaluate(()=>JSON.stringify([S.goals,S.prep]));
+  await click('[data-readall]');
+  assert.equal(await p.evaluate(()=>JSON.stringify([S.goals,S.prep])),progress);
   assert.equal(await p.evaluate(()=>S.units['e-law']),'done');
   await click('[data-finish]');
   await go('goals');

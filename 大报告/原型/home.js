@@ -1,3 +1,4 @@
+import {digest,acknowledge} from './digest.js';
 import {assess,prioritize} from './priority.js';
 import {sources,groupNotices} from './sources.js';
 import {storageKey,stages,catalog,migrate,reconcile,activeGoals} from './goals.js';
@@ -5,7 +6,6 @@ import {shanghaiDay,shift,monthsFrom,covers,makeICS} from './calendar-engine.js'
 import {prepare} from './prep-engine.js';
 import {match} from './opportunity-match.js';
 import {report,openExam,taskButton} from './assessment-ui.js';
-
 const $=s=>document.querySelector(s),hub=$('#hub');
 const esc=window.esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const nav={today:'今日',discover:'发现',goals:'目标',me:'我的'};
@@ -44,20 +44,43 @@ function row(e){
   return '<div class="entry"><div><small>'+esc(e.kind)+'　/　'+esc(e.source||'历年预测')+'</small>'+project(e)+'<p>'+esc(when(e))+(e.detailUnavailable?' · 正文未更新，请核对原文':'')+'</p>'+
     (reason?'<small class="'+(rating.warning?'warning':'green')+'">'+esc(reason)+'</small>':'')+'</div>'+action(e)+'</div>';
 }
+let edition;
+function briefItem(item,section){
+  const {e,left,read,why,alternatives=[]}=item;
+  const label=section==='urgent'?(left===0?'预计今天截止':left===1?'预计明天截止':'距参考截止日 '+left+' 天'):
+    section==='prep'?(left<=0?'建议现在着手':e.prep.slice(5)+' 建议开始准备'):
+    (e.published===day?'今天发布':e.published.slice(5)+' 发布');
+  const hint=section==='urgent'?(e.multiple?'原文有多个日期，请核对组别和时间':'请核对具体时刻与提交入口'):
+    section==='prep'?e.advice:e.type==='published'?'截止时间待核实，请查看原文':when(e);
+  return '<article class="brief '+section+'">'+
+    '<div class="brief-meta"><small>'+(!read?'<span class="unread">未读</span>':'')+esc(label)+'</small><small>'+esc(e.source||'历年预测')+'</small></div>'+
+    project(e)+'<p>'+esc(section==='prep'?when(e)+' · ':section==='urgent'?e.date+' · ':'')+esc(hint)+'</p>'+
+    (why?'<small>'+esc(why)+'</small>':'')+
+    (e.detailUnavailable?'<p>正文未更新，请核对原文。</p>':'')+
+    (alternatives.length?'<details><summary>另有 '+alternatives.length+' 条同名通知</summary>'+alternatives.map(x=>esc(x.source)+project(x)).join('')+'</details>':'')+
+    '<div class="barline">'+action(e)+(goal(e)?.stage===0?btn('move',e.id,'开始准备'):'')+
+    (!read?btn('read',e.id,'标为已读'):'<span>已读</span>')+'</div></article>';
+}
 function today(){
-  const candidates=prioritize(all.filter(e=>e.type!=='forecast'&&!goal(e)),state,day);
-  const rec=groupNotices(candidates).map(group=>group[0]).slice(0,3);
-  const reminders=all.filter(e=>e.type==='deadline'&&(goal(e)||!assess(e,state,day).warning)&&e.date<=shift(day,30)&&(!goal(e)||goal(e).stage<2)).sort((a,b)=>a.date.localeCompare(b.date));
-  const starts=all.filter(e=>e.type==='forecast'&&goal(e)?.stage===0&&e.prep<=shift(day,14));
-  const next=prioritize(all.filter(e=>e.type==='forecast'&&e.prep<=shift(day,120)&&(!goal(e)||goal(e).stage<2)),state,day).slice(0,2);
+  edition=digest(all,state,day);
+  const {urgent,news,prep,entries,unread}=edition;
   const tasks=plan.days[0].tasks;
-  hub.innerHTML='<section class="sky"><div><small>'+day.replaceAll('-','  /  ')+'　星期'+'日一二三四五六'[new Date(day).getUTCDay()]+'</small><h1>'+(tasks.length?'今天，从这一件开始。':'今天有哪些机会？')+'</h1><p>'+(tasks.length?esc(tasks[0].route.event.title):'先看看近期通知，遇到想参加的项目，再安排准备。')+'</p></div></section>'+
+  const headline=urgent.length?(urgent[0].left===0?'今天有截止日期要核对':'有 '+urgent.length+' 项临近截止'):
+    news.some(x=>x.recent)?'看看本周的新机会':tasks.length?'今天，从这一件开始。':'提前看看接下来的机会';
+  hub.innerHTML='<section class="sky"><div><small>个人机会日报　'+day+' · 周'+'日一二三四五六'[new Date(day).getUTCDay()]+'</small><h1>'+headline+'</h1>'+
+    '<p>'+news.filter(x=>x.recent).length+' 条近七日精选　'+prep.length+' 项提前准备　'+tasks.length+' 项学习任务</p></div></section>'+
+    '<div class="brief-nav"><span id="brief-status" role="status"></span>'+
+    (unread?btn('readall','yes','全部标为已读（'+unread+'）','smallbtn'):entries.length?'<span>本期已读完</span>':'')+'</div>'+
     '<div class="columns"><section>'+
     (tasks.length?'<h2>今日行动</h2>'+tasks.map(t=>task(t,true)).join(''):'')+
-    '<h2>值得关注 <a href="#discover">全部机会 →</a></h2>'+(rec.map(row).join('')||empty('暂无新的近期通知，去发现页看看历年机会。'))+
-    '</section><aside><section class="box"><h2>近期提醒</h2>'+(reminders.concat(starts).map(e=>'<div class="mini"><small>'+esc(e.type==='forecast'?'建议 '+e.prep+' 开始准备':when(e))+'</small>'+project(e)+'</div>').join('')||empty('未来 30 天暂无已提取的报名日期。'))+
-    '<a href="#goals">我的目标 · '+activeGoals(state).length+' 项准备中 →</a></section>'+
-    '<section class="box"><h2>提前看</h2>'+next.map(e=>'<div class="mini"><small>'+esc(when(e))+'</small>'+project(e)+'</div>').join('')+'<a href="#calendar">查看未来一年 →</a></section></aside></div>';
+    (urgent.length?'<h2>临近截止 <a href="#calendar">日历 →</a></h2>'+urgent.map(x=>briefItem(x,'urgent')).join(''):'')+
+    '<h2>为你精选 <a href="#discover">全部机会 →</a></h2>'+
+    (news.map(x=>briefItem(x,'news')).join('')||empty('没有其他匹配的近期通知。'))+
+    '</section><aside><section class="box"><h2>提前准备</h2>'+
+    (prep.map(x=>briefItem(x,'prep')).join('')||empty('近期没有新的准备建议。'))+
+    '<a href="#calendar">未来一年 →</a></section>'+
+    '<section class="box"><h2>我的日报</h2><p>优先看已关注项目和未来 7 天的截止日期。已关注项目提前 30 天提醒。预测按往年通知估算。</p>'+
+    '<a href="#me">调整专业、年级和关注词 →</a><p><a href="#goals">我的目标 · '+activeGoals(state).length+' 项准备中 →</a></p></section></aside></div>';
 }
 function sourceList(){
   return sources.map(([name,url])=>{
@@ -226,6 +249,8 @@ function render(){
 function updateStamp(){
   if($('#source-list'))$('#source-list').innerHTML=sourceList();
   const last=Object.values(feed.checked).sort().at(-1);
+  const status=$('#brief-status');
+  if(status)status.textContent=(offline?'快照':'最近采集')+' · '+new Date(last).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+(feed.failed.length?' · 部分栏目未更新':'');
   $('#stamp').textContent=(offline?'本地快照':'最近采集')+' · '+new Date(last).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})+'　'+Object.keys(feed.checked).length+' 个栏目'+(feed.failed.length?' · 部分未更新':'')+'　报名以原文为准';
 }
 function setGoal(e,stage){
@@ -238,6 +263,13 @@ hub.onclick=ev=>{
   const b=ev.target.closest('button');
   if(!b)return;
   const d=b.dataset;
+  if(d.read||d.readall){
+    const list=d.readall?edition.entries:edition.entries.filter(x=>x.e.id===d.read);
+    const previous=state.digest;
+    state.digest=acknowledge(previous,list,day);
+    if(save())render();else state.digest=previous;
+    return;
+  }
   if(d.open){returnTo=page;location.hash='item/'+encodeURIComponent(d.open);return}
   if(d.like)return setGoal(get(d.like),0);
   if(d.move)return setGoal(get(d.move),goal(get(d.move)).stage+1);

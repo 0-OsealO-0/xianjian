@@ -90,3 +90,14 @@
 .home .search input,.home select{padding:9px}
 .home .barline{gap:10px}
 }
+.home .brief-nav,.home .brief-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.home .brief-nav{margin:-12px 0 24px;color:#596577;font-size:14px}
+.home .brief{padding:18px 0 22px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.home .brief p{margin:7px 0;color:#46566d;font-size:14px}
+.home .brief .barline{margin-top:12px;color:#596577}
+.home .brief-meta small:last-child{color:#596577}
+.home .brief .unread{display:inline-block;background:#e7edfc;border-radius:5px;font-size:12px;padding:1px 6px;margin-right:8px}
+.home .urgent .brief-meta small:first-child{color:#a23c1a;font-weight:650}
+.home .urgent .unread{background:#ffe8d8}
+.home .prep .project{font-size:16px}
+.home .brief+.brief{margin-top:0}
