@@ -39,7 +39,7 @@ export function migrate(store,all){
   next.done=[...new Set(next.done)];
   for(const row of read('xianjian.opportunities.saved',[])){
     if(!safeURL(row.url))continue;
-    const e=all.find(x=>x.url===row.url)||{...row,id:row.url,type:'published',historical:true,refs:[row]};
+    const e=all.find(x=>x.url===row.url)||{...row,id:row.url,type:'published',published:row.date,end:row.deadlines?.slice().sort().at(-1),historical:true,refs:[row]};
     next.goals[e.id]={stage:0,event:e};
   }
   for(const k of read('xianjian.calendar.watch',[])){
