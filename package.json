@@ -11,7 +11,7 @@
     "start": "node 大报告/服务/server.mjs",
     "dev": "node 大报告/服务/server.mjs",
     "opportunities": "node 大报告/服务/opportunities.mjs",
-    "test": "node tools/test/api-smoke.mjs && node tools/test/opportunities.mjs && node tools/test/calendar.mjs && node tools/test/prep.mjs && node tools/test/assessment.mjs && node tools/test/goals.mjs && node tools/test/digest.mjs"
+    "test": "node tools/test/api-smoke.mjs && node tools/test/opportunities.mjs && node tools/test/calendar.mjs && node tools/test/prep.mjs && node tools/test/assessment.mjs && node tools/test/goals.mjs && node tools/test/digest.mjs && node tools/test/home-d1.mjs"
   },
   "dependencies": {
     "cheerio": "^1.2.0",

@@ -158,7 +158,6 @@ export async function handleApi(req, res, url) {
     }
 
     if(p==="/api/home-progress"){
-      if(usingD1)return json(res,503,{ok:false,reason:"新版同步仅开放本地测试"}),true;
       const {user}=await currentUser(req);
       if(!user)return json(res,401,{ok:false,reason:"登录已过期，请重新登录"}),true;
       if(req.headers["x-home-owner"]!==ownerKey(user))

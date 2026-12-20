@@ -62,6 +62,12 @@ const SCHEMA = [
     data       TEXT NOT NULL,
     updated_at INTEGER NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS home_progress (
+    user_id    INTEGER PRIMARY KEY,
+    revision   INTEGER NOT NULL,
+    data       TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  )`,
   `CREATE INDEX IF NOT EXISTS idx_sessions_exp ON sessions(expires_at)`,
 ];
 
@@ -119,10 +125,6 @@ export async function init() {
   mkdirSync(DIR, { recursive: true });
   const db = new DatabaseSync(path.join(DIR, "app.db"));
   db.exec("PRAGMA journal_mode = WAL;");
-  db.exec(`CREATE TABLE IF NOT EXISTS home_progress (
-    user_id INTEGER PRIMARY KEY, revision INTEGER NOT NULL,
-    data TEXT NOT NULL, updated_at INTEGER NOT NULL
-  )`);
   for (const sql of SCHEMA) db.exec(sql);
   localExec = (sql, params) => {
     const stmt = db.prepare(sql);
@@ -195,7 +197,7 @@ export async function touchUser(userId) {
 
 export async function deleteUser(userId) {
   await q("DELETE FROM sessions WHERE user_id = ?", [userId]);
-  if(!usingD1) await q("DELETE FROM home_progress WHERE user_id = ?", [userId]);
+  await q("DELETE FROM home_progress WHERE user_id = ?", [userId]);
   await q("DELETE FROM progress WHERE user_id = ?", [userId]);
   await q("DELETE FROM feedback WHERE user_id = ?", [userId]);
   await q("DELETE FROM events WHERE user_id = ?", [userId]);
