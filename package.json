@@ -1,8 +1,8 @@
 {
   "name": "xianjian",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
-  "description": "先见 · 方向先行的学习引擎（东南大学《人工智能通识导论》创意作品）",
+  "description": "先见 · 大学生机会发现与行动助手",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -11,7 +11,7 @@
     "start": "node 大报告/服务/server.mjs",
     "dev": "node 大报告/服务/server.mjs",
     "opportunities": "node 大报告/服务/opportunities.mjs",
-    "test": "node tools/test/api-smoke.mjs && node tools/test/opportunities.mjs && node tools/test/calendar.mjs && node tools/test/prep.mjs && node tools/test/assessment.mjs"
+    "test": "node tools/test/api-smoke.mjs && node tools/test/opportunities.mjs && node tools/test/calendar.mjs && node tools/test/prep.mjs && node tools/test/assessment.mjs && node tools/test/goals.mjs"
   },
   "dependencies": {
     "cheerio": "^1.2.0",
