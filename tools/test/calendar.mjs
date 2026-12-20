@@ -19,8 +19,8 @@ test('首次发布按年份去重，排除后续结果和单年样本',()=>{
   assert.equal(buildCalendar([elec[2]],[],today).length,0);
   assert.equal(buildCalendar([elec[0],elec[2]],[],today).length,0);
 });
-test('历史样本覆盖九个系列，过时的预计月份不继续滚动',()=>{
-  assert.equal(buildCalendar([],archive,today).length,9);
+test('历史样本覆盖十七个可预测系列，过时的预计月份不继续滚动',()=>{
+  assert.equal(buildCalendar([],archive,today).length,17);
   assert.equal(buildCalendar([],archive,'2028-12-01').length,0);
 });
 test('正式通知取代当年预测，过期日期不展示，多个时间保留核对提示',()=>{
@@ -39,4 +39,14 @@ test('日程使用全天日期，正确折行、转义、保留中文与跨年�
   assert.ok(s.split('\r\n').every(line=>Buffer.byteLength(line)<=75));
   assert.ok(s.replace(/\r\n /g,'').includes('电路\\,信号\\;\\n课程'));
   assert.match(s,/DTEND;VALUE=DATE:20270101/);
+});
+
+test('暑期和寒假交流独立预测，缺年不补造，连续两年可用',()=>{
+  const events=buildCalendar([],archive,today);
+  const get=id=>events.find(e=>e.id===id+'-2027');
+  assert.ok(get('camsummer').refs.every(x=>x.title.includes('暑期')));
+  assert.ok(get('camwinter').refs.every(x=>x.title.includes('寒假')));
+  assert.equal(get('smartcar'),undefined);
+  assert.equal(get('assembly').refs.length,2);
+  assert.equal(get('alberta').kind,'科研招募');
 });

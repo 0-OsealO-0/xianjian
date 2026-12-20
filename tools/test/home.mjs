@@ -61,8 +61,14 @@ try{
   await p.waitForSelector('.months');
   await p.goto(base+'opportunities.html');
   await p.waitForSelector('#search');
+  await click('[data-scope="重点项目"]');
+  await p.waitForSelector('#results [data-open="electronics-2027"]');
+  assert.ok(!(await p.locator('#results').innerText()).includes('暖归'));
+  await click('#results [data-open="electronics-2027"]');
+  await p.getByText('参加前先看',{exact:true}).waitFor();
+  await go('discover');
   await click('details:has(#source-list) summary');
-  assert.equal(await p.locator('#source-list a').count(),16);
+  assert.equal(await p.locator('#source-list a').count(),20);
   await click('[data-scope="历史"]');
   await p.fill('#search','暖归');
   const results=await p.locator('#results').innerText();

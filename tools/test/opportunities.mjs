@@ -77,3 +77,25 @@ test('同名通知分组保留各学院入口，不跨年',()=>{
   const c={...a,published:'2025-12-01',url:'c'};
   assert.deepEqual(groupNotices([a,b,c]),[[a,b],[c]]);
 });
+
+import {assess,prioritize} from '../../大报告/原型/priority.js';
+test('优先推荐可参与的实践，保留明确关注的资助，排除过期、宣讲及年级冲突',()=>{
+  const day='2026-12-20',state={profile:{grade:'大一',major:'ee'}};
+  const project={kind:'竞赛',title:'电子设计竞赛',date:day};
+  const talk={...project,title:'电子设计竞赛宣讲会'};
+  const grant={...project,title:'专项助学金',kind:'奖助学金'};
+  const rows=[talk,grant,{...project,expired:true},{...project,historical:true},project,{...project,title:'【研究生】电子设计竞赛'}];
+  assert.deepEqual(prioritize(rows,state,day,true),[project]);
+  assert.equal(prioritize(rows,state,day)[0],project);
+  assert.equal(prioritize(rows,{...state,keywords:'助学金'},day)[0],grant);
+  assert.ok(assess({...project,conditions:[{quote:'仅限大三学生申请'}]},state,day).warning);
+  assert.equal(assess({...project,conditions:[{quote:'以大三学生为主，欢迎其他年级'}]},state,day).warning,'');
+});
+test('海外科研实习按原文提醒年级与材料，区分当地时间',()=>{
+  const row={kind:'科研招募',title:'科研实习',conditions:[{quote:'面向2024级（五年制2023级）在籍在校本科生，需英文简历和推荐信'}]};
+  const result=assess(row,{profile:{grade:'大一'}},'2026-12-20');
+  assert.match(result.warning,/2024级/);
+  assert.ok(result.gates.includes('推荐信'));
+  assert.equal(assess(row,{profile:{grade:'大三'}},'2026-12-20').warning,'');
+  assert.deepEqual(deadlines({time:[{quote:'当地时间2026年12月14日前登录大学网上报名系统，完成网上申请。'}]}),['2026-12-14']);
+});

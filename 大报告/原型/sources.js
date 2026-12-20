@@ -12,6 +12,10 @@ export const sources = [
   ['信息学院 · 出国交流','https://radio.seu.edu.cn/cgjl/list.htm'],
   ['计算机学院 · 学工','https://cse.seu.edu.cn/49447/list.htm'],
   ['国际合作处 · 出国项目','https://oic.seu.edu.cn/cgxmjs/list.htm'],
+  ['教务处 · SRTP 与竞赛','https://jwc.seu.edu.cn/p71422c68659/list.psp'],
+  ['教务处 · 国际交流','https://jwc.seu.edu.cn/p71422c21682/list.psp'],
+  ['教务处 · 实习与毕设','https://jwc.seu.edu.cn/p71422c68660/list.psp'],
+  ['信息学院 · 升学就业','https://radio.seu.edu.cn/19245/list.htm'],
   ['教务处','https://jwc.seu.edu.cn/jsgl2/list.htm'],
   ['电子设计竞赛','https://eae.seu.edu.cn/47998/list.htm','竞赛'],
   ['计算机学院','https://cse.seu.edu.cn/xshd_53564/list.htm','学术活动']

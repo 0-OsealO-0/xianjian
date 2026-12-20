@@ -46,6 +46,7 @@ export function parse(html,[source,base,category]){
     dated++;
     const title=clean(link.attr('title')||link.find('.news_title').first().text()||link.text());
     if(!title||excluded.test(title))return;
+    if(/证书领取|领取.*证书|初赛须知|秘书通讯录|课程教学改革|助管考核|申报.*产业教授|依托.*成果开展毕业设计|免试.*复试|学生办理解约/.test(title))return;
     const kind=category||classify(title);
     if(!kind)return;
     const url=new URL(path,base).href;
@@ -62,8 +63,9 @@ export async function refresh(previous={items:[],checked:{}}){
     const [name,url]=spec;
     try{
       const rows=parse(await get(url),spec);
-      if(name==='教务处'){
-        for(const page of [2,3,4,5,6]){
+      const depth=name==='教务处'?6:/SRTP 与竞赛|教务处 · 国际交流/.test(name)?3:1;
+      if(depth>1){
+        for(let page=2;page<=depth;page++){
           try{rows.push(...parse(await get(url.replace('list.', 'list'+page+'.')),spec))}
           catch{failed.push(name+'第'+page+'页')}
         }
@@ -85,7 +87,14 @@ export async function refresh(previous={items:[],checked:{}}){
     .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
   for(let i=0;i<recent.length;i+=2){
     await Promise.all(recent.slice(i,i+2).map(async row=>{
-      try{row.deadlines=deadlines((await detail(row)).fields);delete row.detailUnavailable}
+      try{
+        const {fields,warnings}=await detail(row);
+        const dates=deadlines(fields);
+        if(!warnings.length||dates.length)row.deadlines=dates;
+        row.detailUnavailable=warnings.length>0;
+        row.conditions=fields.eligible.slice(0,3);
+        row.materials=fields.prepare.slice(0,2);
+      }
       catch{row.deadlines??=[];row.detailUnavailable=true}
     }));
   }

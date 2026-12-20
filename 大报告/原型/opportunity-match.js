@@ -9,7 +9,7 @@ const topics=[
   [/医疗|医学|病理|pathology/i,'med','cross','py-ml py-data'],
   [/金融|风控/,'fin','cross','p-expect py-pandas'],
   [/教育技术|智慧教育/,'edu','cross','py-data'],
-  [/智能制造|机器人|工程训练/,'mfg','ee cross','u-io mt-sim'],
+  [/智能制造|机器人|工程训练|智能车|电子装配/,'mfg','ee cross','u-io mt-sim'],
   [/图形|视觉|渲染|图像|vision/i,'gfx','cs','l-vector l-eigen'],
   [/程序设计|算法|软件开发/,'sys','cs','cpp-stl ds-tree ds-sort c-flow'],
   [/数学建模|数据分析/,'ml','cs','py-pandas mt-matrix g-integral']

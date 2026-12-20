@@ -1,3 +1,4 @@
+import {assess,prioritize} from './priority.js';
 import {sources,groupNotices} from './sources.js';
 import {storageKey,stages,catalog,migrate,reconcile,activeGoals} from './goals.js';
 import {shanghaiDay,shift,monthsFrom,covers,makeICS} from './calendar-engine.js';
@@ -10,7 +11,7 @@ const esc=window.esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&l
 const nav={today:'今日',discover:'发现',goals:'目标',me:'我的'};
 const icons=['M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M9 15l2 2 4-4','M12 2a10 10 0 1 0 .01 0M16 8l-3 5-5 3 3-5z','M12 2a10 10 0 1 0 .01 0M12 7a5 5 0 1 0 .01 0M12 12h.01','M12 3a4 4 0 1 0 .01 0M4 21v-2a8 6 0 0 1 16 0v2'];
 $('nav').innerHTML=Object.entries(nav).map(([id,name],i)=>'<a href="#'+id+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[i]+'"/></svg>'+name+'</a>').join('');
-let state,feed,archive,all=[],plan,day,page,query='',kind='',scope='近期',month='',stage=-1,timer,offline=false;
+let state,feed,archive,all=[],plan,day,page,query='',kind='',scope='重点项目',month='',stage=-1,timer,offline=false;
 function message(s){
   clearTimeout(timer);$('#notice').textContent=s;$('#notice').hidden=false;
   timer=setTimeout(()=>$('#notice').hidden=true,3000);
@@ -38,16 +39,17 @@ function action(e){
 }
 function row(e){
   const info=match(e,state,state.keywords);
-  const reason=info.reasons.map(x=>x==='major'?'专业相关':x==='direction'?'方向相关':typeof x==='string'?x:'关联 '+(UNITS[x.id]?.name||'课程')).join(' · ');
+  const rating=assess(e,state,day);
+  const reason=rating.warning||[...rating.tags,...info.reasons.filter(x=>typeof x==='object'&&UNITS[x.id]).map(x=>'关联 '+UNITS[x.id].name)].join(' · ');
   return '<div class="entry"><div><small>'+esc(e.kind)+'　/　'+esc(e.source||'历年预测')+'</small>'+project(e)+'<p>'+esc(when(e))+(e.detailUnavailable?' · 正文未更新，请核对原文':'')+'</p>'+
-    (reason?'<small class="green">'+esc(reason)+'</small>':'')+'</div>'+action(e)+'</div>';
+    (reason?'<small class="'+(rating.warning?'warning':'green')+'">'+esc(reason)+'</small>':'')+'</div>'+action(e)+'</div>';
 }
 function today(){
-  const rec=all.filter(e=>!e.historical&&!e.expired&&e.type!=='forecast'&&!goal(e)&&match(e,state,state.keywords).score>=0)
-    .sort((a,b)=>match(b,state,state.keywords).score-match(a,state,state.keywords).score||Number(b.type==='deadline')-Number(a.type==='deadline')).slice(0,3);
-  const reminders=all.filter(e=>e.type==='deadline'&&e.date<=shift(day,30)&&(!goal(e)||goal(e).stage<2)).sort((a,b)=>a.date.localeCompare(b.date));
+  const candidates=prioritize(all.filter(e=>e.type!=='forecast'&&!goal(e)),state,day);
+  const rec=groupNotices(candidates).map(group=>group[0]).slice(0,3);
+  const reminders=all.filter(e=>e.type==='deadline'&&(goal(e)||!assess(e,state,day).warning)&&e.date<=shift(day,30)&&(!goal(e)||goal(e).stage<2)).sort((a,b)=>a.date.localeCompare(b.date));
   const starts=all.filter(e=>e.type==='forecast'&&goal(e)?.stage===0&&e.prep<=shift(day,14));
-  const next=all.filter(e=>e.type==='forecast'&&(!goal(e)||goal(e).stage<2)).slice(0,2);
+  const next=prioritize(all.filter(e=>e.type==='forecast'&&e.prep<=shift(day,120)&&(!goal(e)||goal(e).stage<2)),state,day).slice(0,2);
   const tasks=plan.days[0].tasks;
   hub.innerHTML='<section class="sky"><div><small>'+day.replaceAll('-','  /  ')+'　星期'+'日一二三四五六'[new Date(day).getUTCDay()]+'</small><h1>'+(tasks.length?'今天，从这一件开始。':'今天有哪些机会？')+'</h1><p>'+(tasks.length?esc(tasks[0].route.event.title):'先看看近期通知，遇到想参加的项目，再安排准备。')+'</p></div></section>'+
     '<div class="columns"><section>'+
@@ -70,16 +72,22 @@ function sourceList(){
 function discover(){
   hub.innerHTML=title('发现','<a href="#calendar">未来机会日历 →</a>')+
     '<div class="search"><input type="search" id="search" placeholder="搜索项目、学院或关键词" aria-label="搜索" value="'+esc(query)+'"><select id="kind" aria-label="类别">'+choices([['','全部类别'],...[...new Set(all.map(e=>e.kind))].map(k=>[k,k])],kind)+'</select></div>'+
-    '<div class="chips">'+['近期','与你相关','历史'].map(s=>btn('scope',s,s,s===scope?'on':'')).join('')+'</div><details class="box"><summary>查看 '+sources.length+' 个官方栏目与更新状态</summary><div id="source-list"></div></details><div id="results"></div>';
+    '<div class="chips">'+['重点项目','近期','与你相关','历史'].map(s=>btn('scope',s,s,s===scope?'on':'')).join('')+'</div><details class="box"><summary>查看 '+sources.length+' 个官方栏目与更新状态</summary><div id="source-list"></div></details><div id="results"></div>';
   results();
 }
 function results(){
-  const list=all.filter(e=>e.type!=='forecast'&&(scope==='历史'?e.historical||e.expired:!e.historical&&!e.expired)&&
+  let list=all.filter(e=>e.type!=='forecast'&&(scope==='历史'?e.historical||e.expired:!e.historical&&!e.expired)&&
     (!kind||e.kind===kind)&&(e.title+e.source).toLowerCase().includes(query.trim().toLowerCase())&&
     (scope!=='与你相关'||match(e,state,state.keywords).score>0));
-  if(scope==='与你相关')list.sort((a,b)=>match(b,state,state.keywords).score-match(a,state,state.keywords).score);
-  $('#results').innerHTML=groupNotices(list).map(group=>group.length===1?row(group[0]):
-    '<section class="box"><small>同名通知 · '+group.length+' 条，请按学院核对截止日期</small>'+group.map(row).join('')+'</section>').join('')||empty('暂无匹配。可换个关键词、查看历史，或在「我的」修改偏好。');
+  if(scope==='与你相关'||scope==='重点项目')list=prioritize(list,state,day,scope==='重点项目');
+  const focus=scope==='重点项目';
+  const upcoming=focus?prioritize(all.filter(e=>e.type==='forecast'&&e.prep<=shift(day,120)&&(!kind||kind===e.kind)&&e.title.toLowerCase().includes(query.trim().toLowerCase())),state,day,true):[];
+  const notices=groupNotices(list).map(group=>group.length===1?row(group[0]):
+    '<section class="box"><small>同名通知 · '+group.length+' 条，请按学院核对截止日期</small>'+group.map(row).join('')+'</section>').join('')||empty('暂无匹配的近期通知。可更换关键词或查看历史。');
+  $('#results').innerHTML=(focus?'<p>优先展示科研、竞赛、实习与交流，结合关注词和专业排序。资格以原文为准。</p>'+btn('scope','近期','查看全部近期通知（含奖助、讲座） →','smallbtn')+'<h2>近期通知</h2>':'')+notices+
+    (upcoming.length?'<h2>未来 120 天内建议开始准备</h2><p>以下依据往届通知预测，尚未确认开放报名。</p>'+upcoming.map(row).join(''):'')+
+    (focus?'<details class="box"><summary>继续找实验室和实习</summary><p>这些官方目录需自行核对，列出实验室不表示正在招新。</p>'+
+      [['电子学院科研基地','https://electronic.seu.edu.cn/11459/list.htm'],['计算机学院科研平台','https://cse.seu.edu.cn/49439/list.htm'],['东大就业网招聘信息','https://career.seu.edu.cn/frontpage/seu/html/recruitmentinfoList.html']].map(([label,url])=>'<p>'+anchor(url,label)+'</p>').join('')+'</details>':'');
 }
 function calendar(){
   const events=all.filter(e=>['forecast','deadline'].includes(e.type));
@@ -150,6 +158,16 @@ function routeView(r){
     (r.event.prep>day?btn('early',r.id,state.prep.early?.[r.id]?'恢复建议时间':'提前安排后续练习'):'')+
     '<ol class="steps-list">'+steps+'</ol></section><details class="box daily"><summary>可选 · 能力自测与专项实作</summary>'+report(r,i)+'</details>';
 }
+function decision(e){
+  const a=assess(e,state,day);
+  const clues=(e.conditions||[]).find(x=>/年级|级（|专业|本科生|研究生|面向|参赛对象/.test(x.quote));
+  return '<section class="box"><h3>参加前先看</h3>'+
+    (a.warning?'<p class="warning">'+esc(a.warning)+'</p>':'')+
+    (a.tags.some(x=>x!==a.warning)?'<p>'+esc(a.tags.filter(x=>x!==a.warning).join(' · '))+'</p>':'')+
+    (clues?'<p>对象线索 · '+esc(clues.label)+'</p><blockquote>'+esc(clues.quote)+'</blockquote>':'<p>专业和年级限制待核实，请查看原文。</p>')+
+    (a.gates.length?'<p>原文提到 · '+esc(a.gates.join('、'))+'</p>':'')+
+    '<p>准备建议 · '+esc(a.effort)+'</p><small>时间为规划估计，专业相关性不代表报名资格。</small></section>';
+}
 let returnTo='discover';
 function detail(id){
   const e=get(id);
@@ -157,11 +175,11 @@ function detail(id){
   const g=goal(e),r=plan.routes.find(x=>x.id===id);
   hub.innerHTML='<div class="detail"><a href="#'+returnTo+'">← 返回'+(nav[returnTo]||'日历')+'</a><h1>'+esc(e.title)+'</h1><p>'+esc(when(e))+'</p>'+
     '<section class="box"><small>'+esc(e.kind)+'　/　'+esc(e.source||'历史预测')+'</small>'+
-    (e.type==='forecast'?'<p>'+esc(e.advice)+' 建议 '+esc(e.prep)+' 开始准备。预计月份不代表报名期。</p>':'<div id="quotes">正在核对通知与附件…</div>')+
+    (e.type==='forecast'?'<p>'+esc(e.advice)+' 依据连续 '+e.refs.length+' 年通知，建议 '+esc(e.prep)+' 开始准备。预计月份不代表报名期。</p>':'<div id="quotes">正在核对通知与附件…</div>')+
     (e.deadlines?.length>1?'<p class="warning">原文有多个日期，请分环节核对：'+esc(e.deadlines.join('、'))+'</p>':'')+
     e.refs.map(ref=>'<p>'+anchor(ref.url,ref.date+' · '+(e.type==='forecast'?'历年通知':'查看原文'))+'</p>').join('')+
     (e.type!=='published'?btn('ics',id,'导出核对日程 ↓'):'')+'</section>'+
-    '<section class="box"><h3>'+(g?'当前状态 · '+stages[g.stage]:'加入我的目标')+'</h3><div class="barline">'+
+    decision(e)+'<section class="box"><h3>'+(g?'当前状态 · '+stages[g.stage]:'加入我的目标')+'</h3><div class="barline">'+
     stages.map((name,n)=>n===g?.stage||(!g&&n>1)||e.expired&&n===1?'':btn('set',n,['感兴趣','开始准备','已参与','归档'][n],n===1?'primary':'smallbtn')).join('')+'</div>'+
     (g?'<label>进展与成果<textarea id="note" maxlength="2000" placeholder="选填，记录报名、作品或参与体验">'+esc(g.note||'')+'</textarea></label>'+btn('note',id,'保存记录'):'')+'</section>'+
     (r?routeView(r):'')+'</div>';

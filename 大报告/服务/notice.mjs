@@ -109,7 +109,8 @@ export function deadlines(fields){
       const start=iso(m,d),end=iso(em,ed);
       if(start<=end&&[start,end].every(x=>new Date(x+'T00:00:00Z').toJSON()?.startsWith(x)))dates.add(end);
     }
-    for(const re of [range,until,student]){
+    const portal=new RegExp('当地时间'+date+'前登录[^，。；]{1,36}报名系统，完成网上申请','g');
+    for(const re of [range,until,student,portal]){
       for(const [,y,m,d] of text.matchAll(re)){
         const iso=[y,m.padStart(2,'0'),d.padStart(2,'0')].join('-');
         if(new Date(iso+'T00:00:00Z').toJSON()?.startsWith(iso))dates.add(iso);
