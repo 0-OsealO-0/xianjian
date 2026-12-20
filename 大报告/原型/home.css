@@ -101,3 +101,9 @@
 .home .urgent .unread{background:#ffe8d8}
 .home .prep .project{font-size:16px}
 .home .brief+.brief{margin-top:0}
+.home #home-account .allow{display:flex;align-items:flex-start;gap:9px;line-height:1.6}
+.home #home-account .allow input{width:17px;height:17px;flex:none;margin:3px 0;accent-color:var(--accent)}
+.home #home-account p{font-size:14px;color:#46566d}
+.home #home-account .sync-status:not(:empty){padding:10px 12px;background:#edf2ff;color:#183c89;border-radius:8px}
+.home #home-account label input{width:100%;box-sizing:border-box}
+.home #home-account details{margin-top:15px}

@@ -1,7 +1,8 @@
 import {digest,acknowledge} from './digest.js';
 import {assess,prioritize} from './priority.js';
 import {sources,groupNotices} from './sources.js';
-import {storageKey,stages,catalog,migrate,reconcile,activeGoals} from './goals.js';
+import {currentKey,openProfile,mountAccount,sessionChanged} from './home-account.js';
+import {stages,catalog,reconcile,activeGoals} from './goals.js';
 import {shanghaiDay,shift,monthsFrom,covers,makeICS} from './calendar-engine.js';
 import {prepare} from './prep-engine.js';
 import {match} from './opportunity-match.js';
@@ -17,7 +18,7 @@ function message(s){
   timer=setTimeout(()=>$('#notice').hidden=true,3000);
 }
 function save(){
-  try{localStorage.setItem(storageKey,JSON.stringify(state));return true}
+  try{localStorage.setItem(currentKey(),JSON.stringify(state));return true}
   catch{message('浏览器未能保存，请检查存储空间。');return false}
 }
 window.save=save;
@@ -142,15 +143,16 @@ function me(){
   const p=state.profile;
   const done=Object.keys(state.units).filter(k=>state.units[k]==='done');
   const tests=Object.values(state.prep.tests||{}).filter(t=>t.passed);
-  hub.innerHTML=title('我的','东南大学 · 本机档案')+
+  hub.innerHTML=title('我的','东南大学 · 学习档案')+
     '<div class="columns"><section><h2>推荐偏好</h2><form id="prefs" class="box">'+
     [['major','专业',[['','暂不选择'],...MAJOR_LIST.map(m=>[m.id,m.name])]],['grade','年级',['','大一','大二','大三','大四','大五','研究生'].map(k=>[k,k||'暂不选择'])],['hours','每周可用时间',['说不准','2-3','4-6','8+'].map(k=>[k,k==='说不准'?k:k+' 小时'])]].map(([key,t,opts])=>'<label>'+t+'<select name="'+key+'">'+choices(opts,p[key])+'</select></label>').join('')+
     '<label>关注词<input name="keywords" value="'+esc(state.keywords)+'" maxlength="100" placeholder="电子设计、科研、英语"></label><button class="primary">保存偏好</button></form>'+
     '<h2>能力档案</h2><section class="box"><p>学过 '+done.length+' 个知识点 · 完成 '+Object.keys(state.prep.done||{}).length+' 步准备 · 通过 '+tests.length+' 组题测</p>'+
     '<details><summary>查看或修改知识进度</summary>'+Object.keys(UNITS).map(unitControl).join('')+'</details>'+
-    '<p>知识进度在多个目标间共享。目标、偏好和实践记录保存在此浏览器。</p></section></section>'+
-    '<aside><section class="box links"><h2>学习资源库</h2><a href="library.html">课程资料 ↗</a><a href="study.html">专业探索与练习 ↗</a><a href="study.html#history">学习记录 ↗</a></section>'+
-    '<section class="box links"><h2>账号与数据</h2><a href="study.html#account">账号与反馈 ↗</a><p>旧版档案首次导入后独立保留。账号同步范围仍限旧版学习进度。</p></section></aside></div>';
+    '<p>知识进度在多个目标间共享。访客进度只存本机，登录后可选择同步。</p></section></section>'+
+    '<aside><section id="home-account" class="box"></section><section class="box links"><h2>学习资源库</h2><a href="library.html">课程资料 ↗</a><a href="study.html">专业探索与练习 ↗</a><a href="study.html#history">学习记录 ↗</a></section>'+
+    '</aside></div>';
+  mountAccount($('#home-account'),state);
   $('#prefs').onsubmit=e=>{
     e.preventDefault();
     const {major,grade,hours,keywords}=Object.fromEntries(new FormData(e.target));
@@ -320,17 +322,17 @@ async function fetchJSON(path){
 try{
   [feed,archive]=await Promise.all(['opportunities.json','calendar-history.json'].map(fetchJSON));
   offline=true;
-  state=window.S=migrate(localStorage,catalog(feed.items,archive,shanghaiDay()));
+  state=window.S=await openProfile(catalog(feed.items,archive,shanghaiDay()));
   state.screen='today';
   render();save();
   window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
-  window.addEventListener('storage',e=>{if(e.key===storageKey&&e.newValue){state=window.S=JSON.parse(e.newValue);render()}});
-  window.addEventListener('pageshow',e=>{if(e.persisted){state=window.S=migrate(localStorage,all);render()}});
+  window.addEventListener('storage',e=>{if(sessionChanged(e))return location.reload();if(e.key===currentKey()&&e.newValue){state=window.S=JSON.parse(e.newValue);render()}});
+  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
   async function update(){
     try{
       const incoming=await fetchJSON('/api/opportunities');
       const changed=JSON.stringify(feed.items)!==JSON.stringify(incoming.items);
-      feed=incoming;offline=false;
+      feed=incoming;offline=!!incoming.localPreview;
       if(changed&&!document.querySelector('dialog')&&!hub.querySelector('form,textarea')){
         if(page==='discover'){
           all=catalog(feed.items,archive,day);reconcile(state,all,day);results();updateStamp();
