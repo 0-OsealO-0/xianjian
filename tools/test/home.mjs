@@ -61,6 +61,12 @@ try{
   await p.waitForSelector('.months');
   await p.goto(base+'opportunities.html');
   await p.waitForSelector('#search');
+  await click('details:has(#source-list) summary');
+  assert.equal(await p.locator('#source-list a').count(),16);
+  await click('[data-scope="历史"]');
+  await p.fill('#search','暖归');
+  const results=await p.locator('#results').innerText();
+  for(const part of ['同名通知','2026-12-08','2026-12-09','机械学院','计算机学院'])assert.ok(results.includes(part),results);
   assert.deepEqual(errors,[]);
   console.log('新版四页、旧数据、目标状态、可选测验、日程和旧链接验证通过');
 }finally{await browser.close()}
