@@ -8,6 +8,16 @@ const series=[
   ['physics','物理与实验科技作品创新竞赛',/东南大学.*物理[与及]实验科技作品创新竞赛/,5,'挑一个能重复测量的物理现象，写出实验步骤和误差来源。'],
   ['experience','本科生创新体验竞赛',/东南大学第.*届本科生创新体验竞赛/,3,'找一位同学，把想解决的问题画成草图，做一次原型测试。'],
   ['srtp','校院级 SRTP 项目',/申报.*东南大学校院?级SRTP项目/i,6,'列出两个想研究的问题，读一篇相关论文，带着问题联系导师。','科研招募'],
+  ['smartcar','大学生智能车竞赛',/举办.*东南大学第.*届大学生智能车竞赛/,8,'找往届赛道图，和队友拆分传感、控制和机械调试任务。'],
+  ['assembly','电子装配竞赛',/举办.*东南大学第.*届电子装配竞赛/,4,'读往届元件清单，练习识别元件与核对电路图。'],
+  ['optics','大学生光电设计竞赛',/举办.*东南大学.*届大学生光电设计竞赛/,6,'读往年赛题，画出光路、探测与读出模块。'],
+  ['asc','ASC 世界大学生超级计算机竞赛',/ASC[0-9]+世界大学生超级计算机竞赛/i,8,'复现一个小型并行计算例子，比较耗时和结果误差。'],
+  ['mcm','美国大学生数学建模竞赛',/美国大学生数学建模竞赛报名/,6,'用英文写一页往年题摘要，与队友核对模型假设。'],
+  ['cumcm','全国大学生数学建模竞赛',/全国大学生数学建模竞赛.*报名/,6,'选一道国赛真题，完成数据处理和基线模型。'],
+  ['energy','节能减排社会实践与科技创新竞赛',/东南大学第.*届节能减排社会实践与科技创新竞赛/,8,'选取可测量的能耗场景，设计前后对比实验。'],
+  ['alberta','阿尔伯塔大学科研实习',/阿尔伯塔大学科研实习项目.*报名/,8,'核对年级、语言和成绩要求，整理英文简历与推荐信计划。','科研招募'],
+  ['camsummer','暑期剑桥大学学术科研项目',/暑期剑桥大学学术科研项目报名/,6,'核实课程方向、总费用、资助和语言要求。','国际交流'],
+  ['camwinter','寒假剑桥大学学术科研项目',/寒假剑桥大学学术科研项目报名/,6,'核实寒假日期、项目费用及校内申请流程。','国际交流'],
   ['ruihua','瑞华圆梦奖学金 · 第一批',/第一批.*东南大学瑞华圆梦奖学金/,3,'先核对往届申请条件，整理个人经历，等当年通知确认材料清单。','奖助学金']
 ];
 export const shanghaiDay=(now=Date.now())=>new Date(now+28800000).toISOString().slice(0,10);
@@ -38,6 +48,9 @@ export function buildCalendar(items,archive,today){
       if(!years.has(y)||years.get(y).date>=row.date)years.set(y,row);
     }
     const refs=[...years.values()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+    // Older gaps must not invalidate a more recent consecutive pair.
+    const gap=refs.findIndex((r,i)=>Number(r.date.slice(0,4))!==Number(refs[0].date.slice(0,4))-i);
+    if(gap>=0)refs.splice(gap);
     // Keep the same follow key when a forecast turns into a published call.
     const latest=refs[0];
     if(latest && items.includes(latest)){

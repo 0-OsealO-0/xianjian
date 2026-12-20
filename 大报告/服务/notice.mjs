@@ -102,7 +102,15 @@ export function deadlines(fields){
     const date='(20\\d{2})年(\\d{1,2})月(\\d{1,2})日';
     const range=new RegExp('(?:报名|申请|申报)(?:时间|日期|期限)?[：:]?(?:即日起?|20\\d{2}年\\d{1,2}月\\d{1,2}日)[至到—–~-]'+date,'g');
     const until=new RegExp('(?:报名|申请|申报)(?:的)?(?:截止时间|截止日期|截止|截至)[为至：:]*'+date,'g');
-    for(const re of [range,until]){
+    const student=new RegExp('(?:研究生|本科生|学生|申请人)(?:请)?于'+date+'前(?:登录[^；。]{1,15}，)?(?:网上)?(?:提交申请|报名|提交报名材料)','g');
+    const shorter=/(?:报名|申请|申报)(?:时间|日期|期限)?[：:]?(20\d{2})年(\d{1,2})月(\d{1,2})日[至到—–~-](\d{1,2})月(\d{1,2})日/g;
+    for(const [,y,m,d,em,ed] of text.matchAll(shorter)){
+      const iso=(a,b)=>[y,a.padStart(2,'0'),b.padStart(2,'0')].join('-');
+      const start=iso(m,d),end=iso(em,ed);
+      if(start<=end&&[start,end].every(x=>new Date(x+'T00:00:00Z').toJSON()?.startsWith(x)))dates.add(end);
+    }
+    const portal=new RegExp('当地时间'+date+'前登录[^，。；]{1,36}报名系统，完成网上申请','g');
+    for(const re of [range,until,student,portal]){
       for(const [,y,m,d] of text.matchAll(re)){
         const iso=[y,m.padStart(2,'0'),d.padStart(2,'0')].join('-');
         if(new Date(iso+'T00:00:00Z').toJSON()?.startsWith(iso))dates.add(iso);

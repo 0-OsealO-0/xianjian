@@ -57,3 +57,45 @@ test('保留多日期，忽略考试日、缺失年份和无效日期',()=>{
   assert.deepEqual(deadlines({time}),['2026-12-10','2026-12-24']);
 });
 
+
+import {safeURL,groupNotices,sources} from '../../大报告/原型/sources.js';
+test('分栏年月日与嵌套标题，忽略图片及跟踪参数',()=>{
+  const url='https://power.seu.edu.cn/2026/1216/c123a456/page.htm';
+  const html='<li class="news"><a href="'+url+'"></a><a href="'+url+'?ref=1"><div class="news_meta"><span class="news_year">2026</span><span class="news_day">12.16</span></div><div class="news_title">志愿者招募</div></a></li>';
+  const rows=parse(html,sources.find(([n])=>n.includes('能环')));
+  assert.deepEqual(rows.map(x=>[x.title,x.date,x.kind,x.url]),[['志愿者招募','2026-12-16','志愿服务',url]]);
+  assert.ok(safeURL(url));assert.ok(!safeURL(url.replace('power','other')));
+  assert.equal(parse(link('竞赛管理办法')+link('夏令营选拔复试安排'),spec).length,0);
+});
+test('学生截止日、同年简写与学院审核分开',()=>{
+  const time=['学生于2026年12月10日前登录信息服务门户，提交申请；学院于2026年12月13日前完成审核。','申请时间：2026年12月2日-12月8日中午12点前。','报名时间：2026年12月1日-1月2日','学院于2026年12月14日前提交申请'].map(quote=>({quote}));
+  assert.deepEqual(deadlines({time}),['2026-12-08','2026-12-10']);
+});
+test('同名通知分组保留各学院入口，不跨年',()=>{
+  const a={title:'【本】关于开展寒假学生路费补助的通知',published:'2026-12-01',url:'a'};
+  const b={...a,title:a.title.replace('【本】','【本科生】'),url:'b'};
+  const c={...a,published:'2025-12-01',url:'c'};
+  assert.deepEqual(groupNotices([a,b,c]),[[a,b],[c]]);
+});
+
+import {assess,prioritize} from '../../大报告/原型/priority.js';
+test('优先推荐可参与的实践，保留明确关注的资助，排除过期、宣讲及年级冲突',()=>{
+  const day='2026-12-20',state={profile:{grade:'大一',major:'ee'}};
+  const project={kind:'竞赛',title:'电子设计竞赛',date:day};
+  const talk={...project,title:'电子设计竞赛宣讲会'};
+  const grant={...project,title:'专项助学金',kind:'奖助学金'};
+  const rows=[talk,grant,{...project,expired:true},{...project,historical:true},project,{...project,title:'【研究生】电子设计竞赛'}];
+  assert.deepEqual(prioritize(rows,state,day,true),[project]);
+  assert.equal(prioritize(rows,state,day)[0],project);
+  assert.equal(prioritize(rows,{...state,keywords:'助学金'},day)[0],grant);
+  assert.ok(assess({...project,conditions:[{quote:'仅限大三学生申请'}]},state,day).warning);
+  assert.equal(assess({...project,conditions:[{quote:'以大三学生为主，欢迎其他年级'}]},state,day).warning,'');
+});
+test('海外科研实习按原文提醒年级与材料，区分当地时间',()=>{
+  const row={kind:'科研招募',title:'科研实习',conditions:[{quote:'面向2024级（五年制2023级）在籍在校本科生，需英文简历和推荐信'}]};
+  const result=assess(row,{profile:{grade:'大一'}},'2026-12-20');
+  assert.match(result.warning,/2024级/);
+  assert.ok(result.gates.includes('推荐信'));
+  assert.equal(assess(row,{profile:{grade:'大三'}},'2026-12-20').warning,'');
+  assert.deepEqual(deadlines({time:[{quote:'当地时间2026年12月14日前登录大学网上报名系统，完成网上申请。'}]}),['2026-12-14']);
+});

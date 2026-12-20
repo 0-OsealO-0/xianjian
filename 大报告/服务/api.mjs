@@ -28,8 +28,9 @@ export function isAdminEmail(email) {
   return adminEmails().indexOf(String(email).trim().toLowerCase()) >= 0;
 }
 
+import {snapshot} from "../原型/snapshot.js";
 import {
-  addEvent,
+  readHome,writeHome,addEvent,
   addFeedback,
   createSession,
   createUser,
@@ -49,7 +50,8 @@ import {
 } from "./store.mjs";
 
 export const CONSENT_VERSION = "2026-11-22.v1";
-const COOKIE = "xj_sid";
+const COOKIE = process.env.XJ_LOCAL_ONLY==="1"?"xj_preview_sid":"xj_sid";
+const ownerKey=user=>user.id+"-"+user.created_at;
 const MAX_BODY = 64 * 1024;
 
 const json = (res, code, obj) => {
@@ -87,15 +89,14 @@ function clearSession(res) {
   res.setHeader("set-cookie", COOKIE + "=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
 }
 
-function readBody(req) {
+function readBody(req,limit=MAX_BODY) {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
     req.on("data", (c) => {
       size += c.length;
-      if (size > MAX_BODY) {
+      if (size > limit) {
         reject(new Error("body too large"));
-        req.destroy();
         return;
       }
       chunks.push(c);
@@ -156,6 +157,21 @@ export async function handleApi(req, res, url) {
       return true;
     }
 
+    if(p==="/api/home-progress"){
+      const {user}=await currentUser(req);
+      if(!user)return json(res,401,{ok:false,reason:"登录已过期，请重新登录"}),true;
+      if(req.headers["x-home-owner"]!==ownerKey(user))
+        return json(res,409,{ok:false,reason:"账号已切换，请刷新页面"}),true;
+      if(req.method==="GET")return json(res,200,{ok:true,...await readHome(user.id)}),true;
+      if(req.method!=="PUT")return json(res,405,{ok:false}),true;
+      if(!user.consented_at)return json(res,403,{ok:false,reason:"请先同意保存学习进度"}),true;
+      const {revision,data,approved}=await readBody(req,512*1024);
+      if(approved!==true||!Number.isSafeInteger(revision)||revision<0)
+        return json(res,400,{ok:false,reason:"请确认同步内容和版本"}),true;
+      const result=await writeHome(user,revision,snapshot(data));
+      if(!result)return json(res,409,{ok:false,reason:"服务端已有更新，本机改动已保留。请重新检查版本。"}),true;
+      return json(res,200,{ok:true,...result}),true;
+    }
     /* ── 学习进度（跨设备同步） ── */
     if (p === "/api/progress") {
       const { user } = await currentUser(req);
@@ -191,6 +207,7 @@ export async function handleApi(req, res, url) {
       json(res, 200, {
         ok: true,
         user: {
+          owner:ownerKey(user),
           email: user.email,
           consented: !!user.consented_at,
           created_at: user.created_at,
@@ -235,7 +252,8 @@ export async function handleApi(req, res, url) {
     }
 
     if (req.method === "POST" && p === "/api/logout") {
-      const { token } = await currentUser(req);
+      const { token,user } = await currentUser(req);
+      if(req.headers["x-home-owner"]&&(!user||req.headers["x-home-owner"]!==ownerKey(user)))return json(res,409,{ok:false,reason:"账号已切换"}),true;
       await dropSession(token);
       clearSession(res);
       json(res, 200, { ok: true });
@@ -245,6 +263,7 @@ export async function handleApi(req, res, url) {
     if (req.method === "POST" && p === "/api/consent") {
       const { user } = await currentUser(req);
       if (!user) return json(res, 401, { ok: false, reason: "先登录" }), true;
+      if(req.headers["x-home-owner"]&&req.headers["x-home-owner"]!==ownerKey(user))return json(res,409,{ok:false,reason:"账号已切换"}),true;
       const { consented } = await readBody(req);
       await setConsent(user.id, !!consented, CONSENT_VERSION);
       await addEvent(user.id, "consent", { consented: !!consented });

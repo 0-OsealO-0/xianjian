@@ -68,8 +68,9 @@ function startServer() {
 }
 
 /* ── 带 cookie 的请求封装 ── */
-async function api(pathname, { method = "GET", body } = {}) {
+async function api(pathname, { method = "GET", body,owner } = {}) {
   const headers = {};
+  if(owner)headers["x-home-owner"]=owner;
   if (cookie) headers.cookie = "xj_sid=" + cookie;
   if (body !== undefined) headers["content-type"] = "application/json";
 
@@ -201,4 +202,47 @@ test("双天线实验资源可独立加载", async () => {
     assert.ok(response.headers.get("content-type").includes(mime));
     assert.ok((await response.text()).length > 100);
   }
+});
+
+test("新版同步隔离访客、账号和旧版，拒绝过期版本和未授权写入",async()=>{
+  cookie="";
+  const path="/api/home-progress",password="local-only-test";
+  assert.equal((await api(path)).status,401);
+  const register=async email=>{
+    const r=await api("/api/register",{method:"POST",body:{email,password}});
+    assert.equal(r.status,200);
+    return (await api("/api/me")).body.user.owner;
+  };
+  const owner=await register("sync-a@example.invalid");
+  const data={profile:{major:"ee"},dir:null,keywords:"竞赛",units:{},goals:{},prep:{drafts:{private:"本机草稿"}},done:[],unresolved:[],secret:"排除"};
+  const put=(revision,patch={})=>api(path,{method:"PUT",owner,body:{data,revision,approved:true,...patch}});
+  assert.equal((await put(0)).status,403);
+  await api("/api/consent",{method:"POST",body:{consented:true},owner});
+  assert.equal((await put(0,{approved:false})).status,400);
+  assert.equal((await put(0,{data:{...data,goals:{broken:{}}}})).status,400);
+  assert.equal((await put(0)).body.revision,1);
+  assert.equal((await put(0)).status,409);
+  const writes=await Promise.all([put(1),put(1)]);
+  assert.deepEqual(writes.map(x=>x.status).sort(),[200,409]);
+  const remote=(await api(path,{owner})).body;
+  assert.equal(remote.revision,2);
+  assert.equal(remote.data.secret,undefined);
+  assert.equal(remote.data.prep.drafts,undefined);
+  assert.equal(remote.data.keywords,"竞赛");
+  await api("/api/progress",{method:"PUT",body:{data:{legacy:true}}});
+  assert.equal((await api(path,{owner})).body.revision,2);
+  assert.deepEqual((await api("/api/progress")).body.data,{legacy:true});
+  await api("/api/consent",{method:"POST",owner,body:{consented:false}});
+  assert.equal((await put(2)).status,403);
+  await api("/api/logout",{method:"POST",owner});
+  const other=await register("sync-b@example.invalid");
+  assert.equal((await api(path,{owner})).status,409);
+  assert.equal((await api(path,{owner:other})).body.data,null);
+  assert.equal((await put(2)).status,409);
+  await api("/api/me",{method:"DELETE"});
+  await api("/api/login",{method:"POST",body:{email:"sync-a@example.invalid",password}});
+  assert.equal((await api(path,{owner})).body.revision,2);
+  await api("/api/me",{method:"DELETE"});
+  const again=await register("sync-a@example.invalid");
+  assert.equal((await api(path,{owner:again})).body.data,null);
 });

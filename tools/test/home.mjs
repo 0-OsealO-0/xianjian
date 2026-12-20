@@ -11,6 +11,20 @@ try{
   const go=name=>click('nav a[href="#'+name+'"]');
   await p.goto(base);
   await p.waitForSelector('.sky');
+  await p.waitForSelector('.brief [data-read]');
+  const initial=await p.locator('.brief .unread').count();
+  assert.ok(initial>1);
+  await click('.brief [data-read]');
+  assert.equal(await p.locator('.brief .unread').count(),initial-1);
+  await click('[data-readall]');
+  await p.reload();
+  await p.getByText('本期已读完',{exact:true}).waitFor();
+  assert.equal(await p.locator('.brief .unread').count(),0);
+  assert.equal(await p.locator('.brief').count(),initial);
+  await click('.brief .project');
+  await p.waitForSelector('.detail');
+  await click('.detail a[href="#today"]');
+  await p.waitForSelector('.sky');
   await p.evaluate(()=>{
     localStorage.removeItem('xianjian.home.v1');
     localStorage.setItem('xianjian.calendar.watch',JSON.stringify(['electronics-2027']));
@@ -18,6 +32,9 @@ try{
   });
   await p.reload();
   await p.waitForSelector('[data-finish]');
+  const progress=await p.evaluate(()=>JSON.stringify([S.goals,S.prep]));
+  await click('[data-readall]');
+  assert.equal(await p.evaluate(()=>JSON.stringify([S.goals,S.prep])),progress);
   assert.equal(await p.evaluate(()=>S.units['e-law']),'done');
   await click('[data-finish]');
   await go('goals');
@@ -61,6 +78,18 @@ try{
   await p.waitForSelector('.months');
   await p.goto(base+'opportunities.html');
   await p.waitForSelector('#search');
+  await click('[data-scope="重点项目"]');
+  await p.waitForSelector('#results [data-open="electronics-2027"]');
+  assert.ok(!(await p.locator('#results').innerText()).includes('暖归'));
+  await click('#results [data-open="electronics-2027"]');
+  await p.getByText('参加前先看',{exact:true}).waitFor();
+  await go('discover');
+  await click('details:has(#source-list) summary');
+  assert.equal(await p.locator('#source-list a').count(),20);
+  await click('[data-scope="历史"]');
+  await p.fill('#search','暖归');
+  const results=await p.locator('#results').innerText();
+  for(const part of ['同名通知','2026-12-08','2026-12-09','机械学院','计算机学院'])assert.ok(results.includes(part),results);
   assert.deepEqual(errors,[]);
   console.log('新版四页、旧数据、目标状态、可选测验、日程和旧链接验证通过');
 }finally{await browser.close()}

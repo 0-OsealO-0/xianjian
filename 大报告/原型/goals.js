@@ -1,7 +1,8 @@
 import {buildCalendar,shift} from './calendar-engine.js';
 export const storageKey='xianjian.home.v1';
 export const stages=['感兴趣','准备中','已参与','已归档'];
-export const safeURL=url=>/^https:\/\/(jwc|cse|eae|electronic|radio|oic)\.seu\.edu\.cn\/\d{4}\/\d{4}\/c\d+a\d+\/page\.htm$/.test(url);
+import {safeURL} from './sources.js';
+export {safeURL};
 export function catalog(items,archive,day){
   const rows=items.filter(x=>safeURL(x.url));
   const history=archive.filter(x=>safeURL(x.url));

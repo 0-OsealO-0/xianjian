@@ -18,7 +18,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const CF_TOKEN = process.env.CLOUDFLARE_API_TOKEN || "";
 const CF_ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID || "";
 const D1_DB = process.env.D1_DATABASE_ID || "";
-export const usingD1 = !!(CF_TOKEN && CF_ACCOUNT && D1_DB);
+export const usingD1 = process.env.XJ_LOCAL_ONLY!=="1" && !!(CF_TOKEN && CF_ACCOUNT && D1_DB);
 
 let localExec = null; // (sql, params) => [{...}]
 
@@ -59,6 +59,12 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS idx_events_at ON events(created_at)`,
   `CREATE TABLE IF NOT EXISTS progress (
     user_id    INTEGER PRIMARY KEY,
+    data       TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS home_progress (
+    user_id    INTEGER PRIMARY KEY,
+    revision   INTEGER NOT NULL,
     data       TEXT NOT NULL,
     updated_at INTEGER NOT NULL
   )`,
@@ -191,6 +197,7 @@ export async function touchUser(userId) {
 
 export async function deleteUser(userId) {
   await q("DELETE FROM sessions WHERE user_id = ?", [userId]);
+  await q("DELETE FROM home_progress WHERE user_id = ?", [userId]);
   await q("DELETE FROM progress WHERE user_id = ?", [userId]);
   await q("DELETE FROM feedback WHERE user_id = ?", [userId]);
   await q("DELETE FROM events WHERE user_id = ?", [userId]);
@@ -224,6 +231,23 @@ export async function userBySession(token) {
 
 export async function dropSession(token) {
   if (token) await q("DELETE FROM sessions WHERE token = ?", [token]);
+}
+
+export async function readHome(id){
+  const {rows:[row]}=await q("SELECT revision,data,updated_at FROM home_progress WHERE user_id=?",[id]);
+  return row?{...row,data:JSON.parse(row.data)}:{revision:0,data:null,updated_at:null};
+}
+
+// Compare and write in one statement, including the first upload.
+export async function writeHome(user,revision,data){
+  const now=Date.now(), text=JSON.stringify(data);
+  const guard="EXISTS (SELECT 1 FROM users WHERE id=? AND created_at=? AND consented_at IS NOT NULL)";
+  const {changes}=revision===0
+    ?await q("INSERT OR IGNORE INTO home_progress SELECT ?,1,?,? WHERE "+guard,
+      [user.id,text,now,user.id,user.created_at])
+    :await q("UPDATE home_progress SET data=?,updated_at=?,revision=revision+1 WHERE user_id=? AND revision=? AND "+guard,
+      [text,now,user.id,revision,user.id,user.created_at]);
+  return changes===1?{revision:revision+1,updated_at:now}:null;
 }
 
 /* ── 反馈与事件 ── */

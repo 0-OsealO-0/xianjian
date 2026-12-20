@@ -39,7 +39,7 @@ export function prepare(events,watch,state,today,names){
     const start=forecast&&!early[id]?event.prep:today;
     const target=event.type==='published'?null:event.date;
     const code=id.replace(/-\d{4}$/,'');
-    const topic=Object.hasOwn(paths,code)?code:/英语竞赛/.test(event.title)?'english':'other';
+    const topic=Object.hasOwn(paths,code)?code:['mcm','cumcm'].includes(code)?'model':/英语竞赛/.test(event.title)?'english':'other';
     const [units,...steps]=paths[topic];
     const route={id,event,topic,start,target,tasks:[],skipped:[],units:units.split(' ').filter(Boolean)};
     function add(key,title,action,unit,from=start){

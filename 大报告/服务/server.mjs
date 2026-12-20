@@ -9,7 +9,7 @@
 
    说明：
    - 只监听 127.0.0.1，不对外网开放；
-   - 不保存任何个人信息；搜索结果在内存里缓存 24 小时；
+   - 账号与用户选择同步的档案由 store.mjs 保存；
    - B 站有风控：没 cookie 时可能返回 -412。可以自己导出一份浏览器 cookie 放到环境变量：
        BILI_COOKIE="buvid3=...; b_nut=..." node 服务/server.mjs
    - 拿不到数据时接口返回 { ok:false, reason }，前端会退回「跳搜索页」，不会白屏。
@@ -26,7 +26,8 @@ import { init as initStore, purgeOld, usingD1 } from "./store.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "原型");
 const PORT = Number(process.env.PORT || 8787);
-const HOST = process.env.HOST || "127.0.0.1";
+const localOnly=process.env.XJ_LOCAL_ONLY==="1";
+const HOST = localOnly ? "127.0.0.1" : process.env.HOST || "127.0.0.1";
 const CACHE_MS = 24 * 60 * 60 * 1000;
 
 /* ───────── B 站 wbi 签名 ───────── */
@@ -158,6 +159,13 @@ async function serveStatic(req, res, pathname) {
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://127.0.0.1");
   try {
+    if(localOnly && u.pathname==="/api/opportunities"){
+      res.writeHead(200,{"content-type":"application/json","cache-control":"no-store"});
+      return res.end(JSON.stringify({...JSON.parse(await readFile(path.join(ROOT,"opportunities.json"))),localPreview:true}));
+    }
+    if(localOnly && ["/api/search","/api/opportunities/detail"].includes(u.pathname)){
+      return res.writeHead(503).end();
+    }
     if (u.pathname === "/api/health") {
       res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
       res.end(
